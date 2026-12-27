@@ -555,9 +555,9 @@ class _RecordPronunciationSheetState
     if (path == null || _trimBusy) return;
     if (_range.end - _range.start < _minSelectionSec) {
       setState(
-        () => _error = AppLocalizations.of(
-          context,
-        ).dictRecClipTooShort(_minSelectionSec.toStringAsFixed(1)),
+        () =>
+            _error = AppLocalizations.of(context)
+                .dictRecClipTooShort(_minSelectionSec.toStringAsFixed(1)),
       );
       return;
     }
@@ -616,38 +616,41 @@ class _RecordPronunciationSheetState
       useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (sheetCtx) => Padding(
-        padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              AppLocalizations.of(sheetCtx).dictRecLicenseTitle,
-              style: theme.typography.body.lg.copyWith(
-                fontWeight: FontWeight.w700,
+      builder: (sheetCtx) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                AppLocalizations.of(sheetCtx).dictRecLicenseTitle,
+                style: theme.typography.body.lg.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-            ),
-            const Gap(12),
-            Text(
-              AppLocalizations.of(sheetCtx).dictRecLicenseBody,
-              style: theme.typography.body.sm.copyWith(
-                color: theme.colors.mutedForeground,
-                height: 1.5,
+              const Gap(12),
+              Text(
+                AppLocalizations.of(sheetCtx).dictRecLicenseBody,
+                style: theme.typography.body.sm.copyWith(
+                  color: theme.colors.mutedForeground,
+                  height: 1.5,
+                ),
               ),
-            ),
-            const Gap(24),
-            FButton(
-              onPress: () => Navigator.of(sheetCtx).pop(true),
-              child: Text(AppLocalizations.of(sheetCtx).dictRecAgree),
-            ),
-            const Gap(8),
-            FButton(
-              variant: FButtonVariant.outline,
-              onPress: () => Navigator.of(sheetCtx).pop(false),
-              child: Text(AppLocalizations.of(sheetCtx).commonCancel),
-            ),
-          ],
+              const Gap(24),
+              FButton(
+                onPress: () => Navigator.of(sheetCtx).pop(true),
+                child: Text(AppLocalizations.of(sheetCtx).dictRecAgree),
+              ),
+              const Gap(8),
+              FButton(
+                variant: FButtonVariant.outline,
+                onPress: () => Navigator.of(sheetCtx).pop(false),
+                child: Text(AppLocalizations.of(sheetCtx).commonCancel),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -674,9 +677,9 @@ class _RecordPronunciationSheetState
     }
     if (_range.end - _range.start < _minSelectionSec) {
       setState(
-        () => _error = AppLocalizations.of(
-          context,
-        ).dictRecClipTooShort(_minSelectionSec.toStringAsFixed(1)),
+        () =>
+            _error = AppLocalizations.of(context)
+                .dictRecClipTooShort(_minSelectionSec.toStringAsFixed(1)),
       );
       return;
     }

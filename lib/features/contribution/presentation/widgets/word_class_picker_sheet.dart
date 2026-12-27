@@ -17,8 +17,9 @@ class WordClassPickItem {
   final String? alias;
   final String? code;
 
-  String get displayLabel =>
-      (alias == null || alias!.isEmpty || code == 'umum') ? name : '$name ($alias)';
+  String get displayLabel => (alias == null || alias!.isEmpty || code == 'umum')
+      ? name
+      : '$name ($alias)';
 }
 
 /// Bottom sheet pilih kelas kata - list scrollable, aman untuk banyak opsi.
@@ -60,131 +61,143 @@ class _WordClassPickerSheetBody extends StatelessWidget {
     final theme = context.theme;
     final height = _sheetHeight(context);
 
-    return SizedBox(
-      height: height,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
-            child: Row(
-              children: [
-                Icon(FLucideIcons.tags, size: 18, color: theme.colors.primary),
-                const Gap(8),
-                Expanded(
-                  child: Text(
-                    l10n.contributeWordClassSheetTitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.typography.body.lg.copyWith(
-                      fontWeight: FontWeight.w700,
+    return SafeArea(
+      top: false,
+      child: SizedBox(
+        height: height,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
+              child: Row(
+                children: [
+                  Icon(
+                    FLucideIcons.tags,
+                    size: 18,
+                    color: theme.colors.primary,
+                  ),
+                  const Gap(8),
+                  Expanded(
+                    child: Text(
+                      l10n.contributeWordClassSheetTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.typography.body.lg.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-                ),
-                IconButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close),
-                ),
-              ],
-            ),
-          ),
-          const Gap(8),
-          if (_shortcuts(items) case final shortcuts when shortcuts.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final item in shortcuts)
-                    FButton(
-                      variant: item.id == selectedId
-                          ? FButtonVariant.primary
-                          : FButtonVariant.outline,
-                      size: FButtonSizeVariant.xs,
-                      mainAxisSize: MainAxisSize.min,
-                      onPress: () => Navigator.of(context).pop(item),
-                      child: Text(_shortcutLabel(item)),
-                    ),
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close),
+                  ),
                 ],
               ),
             ),
-          const Divider(height: 1),
-          Expanded(
-            child: items.isEmpty
-                ? Center(
-                    child: Text(
-                      l10n.contributeWordClassSheetEmpty,
-                      style: theme.typography.body.sm.copyWith(
-                        color: theme.colors.mutedForeground,
+            const Gap(8),
+            if (_shortcuts(items) case final shortcuts
+                when shortcuts.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final item in shortcuts)
+                      FButton(
+                        variant: item.id == selectedId
+                            ? FButtonVariant.primary
+                            : FButtonVariant.outline,
+                        size: FButtonSizeVariant.xs,
+                        mainAxisSize: MainAxisSize.min,
+                        onPress: () => Navigator.of(context).pop(item),
+                        child: Text(_shortcutLabel(item)),
                       ),
-                    ),
-                  )
-                : ListView.builder(
-                    itemCount: items.length,
-                    padding: const EdgeInsets.fromLTRB(8, 4, 8, 24),
-                    itemBuilder: (context, index) {
-                      final item = items[index];
-                      final selected = item.id == selectedId;
-                      return Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          onTap: () => Navigator.of(context).pop(item),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 12,
-                            ),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        item.name,
-                                        style: theme.typography.body.sm.copyWith(
-                                          fontWeight: selected
-                                              ? FontWeight.w700
-                                              : FontWeight.w500,
-                                          color: selected
-                                              ? theme.colors.primary
-                                              : theme.colors.foreground,
-                                        ),
-                                      ),
-                                      if (item.alias != null &&
-                                          item.alias!.isNotEmpty &&
-                                          item.code?.toLowerCase() !=
-                                              'umum') ...[
-                                        const Gap(2),
+                  ],
+                ),
+              ),
+            const Divider(height: 1),
+            Expanded(
+              child: items.isEmpty
+                  ? Center(
+                      child: Text(
+                        l10n.contributeWordClassSheetEmpty,
+                        style: theme.typography.body.sm.copyWith(
+                          color: theme.colors.mutedForeground,
+                        ),
+                      ),
+                    )
+                  : ListView.builder(
+                      itemCount: items.length,
+                      padding: const EdgeInsets.fromLTRB(8, 4, 8, 24),
+                      itemBuilder: (context, index) {
+                        final item = items[index];
+                        final selected = item.id == selectedId;
+                        return Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () => Navigator.of(context).pop(item),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 12,
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
                                         Text(
-                                          item.alias!,
-                                          style: theme.typography.body.sm.copyWith(
-                                            color: theme.colors.mutedForeground,
-                                            fontSize: 12,
-                                          ),
+                                          item.name,
+                                          style: theme.typography.body.sm
+                                              .copyWith(
+                                                fontWeight: selected
+                                                    ? FontWeight.w700
+                                                    : FontWeight.w500,
+                                                color: selected
+                                                    ? theme.colors.primary
+                                                    : theme.colors.foreground,
+                                              ),
                                         ),
+                                        if (item.alias != null &&
+                                            item.alias!.isNotEmpty &&
+                                            item.code?.toLowerCase() !=
+                                                'umum') ...[
+                                          const Gap(2),
+                                          Text(
+                                            item.alias!,
+                                            style: theme.typography.body.sm
+                                                .copyWith(
+                                                  color: theme
+                                                      .colors
+                                                      .mutedForeground,
+                                                  fontSize: 12,
+                                                ),
+                                          ),
+                                        ],
                                       ],
-                                    ],
+                                    ),
                                   ),
-                                ),
-                                if (selected)
-                                  Icon(
-                                    FLucideIcons.check,
-                                    size: 18,
-                                    color: theme.colors.primary,
-                                  ),
-                              ],
+                                  if (selected)
+                                    Icon(
+                                      FLucideIcons.check,
+                                      size: 18,
+                                      color: theme.colors.primary,
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
-          ),
-        ],
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }

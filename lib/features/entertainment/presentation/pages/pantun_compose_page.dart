@@ -540,35 +540,39 @@ Future<bool> _confirmDiscardDraft(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
+    useSafeArea: true,
     builder: (sheetContext) => Padding(
       padding: MediaQuery.of(sheetContext).viewInsets,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          FTileGroup(
-            children: [
-              FTile(
-                title: Text(l10n.pantunComposeDiscardDraftTitle),
-                subtitle: Text(l10n.pantunComposeDiscardDraftBody),
-              ),
-              FTile(
-                title: const SizedBox.shrink(),
-                suffix: FButton(
-                  variant: FButtonVariant.destructive,
-                  onPress: () => Navigator.of(sheetContext).pop(true),
-                  child: Text(l10n.pantunComposeDiscardDraftConfirm),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FTileGroup(
+              children: [
+                FTile(
+                  title: Text(l10n.pantunComposeDiscardDraftTitle),
+                  subtitle: Text(l10n.pantunComposeDiscardDraftBody),
                 ),
-              ),
-              FTile(
-                title: const SizedBox.shrink(),
-                suffix: FButton(
-                  onPress: () => Navigator.of(sheetContext).pop(false),
-                  child: Text(l10n.pantunCancel),
+                FTile(
+                  title: const SizedBox.shrink(),
+                  suffix: FButton(
+                    variant: FButtonVariant.destructive,
+                    onPress: () => Navigator.of(sheetContext).pop(true),
+                    child: Text(l10n.pantunComposeDiscardDraftConfirm),
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
+                FTile(
+                  title: const SizedBox.shrink(),
+                  suffix: FButton(
+                    onPress: () => Navigator.of(sheetContext).pop(false),
+                    child: Text(l10n.pantunCancel),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     ),
   );

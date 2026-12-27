@@ -187,36 +187,41 @@ class CreateDiscussionPage extends HookConsumerWidget {
             context: context,
             useRootNavigator: true,
             isScrollControlled: true,
+            useSafeArea: true,
             barrierColor: Colors.black54,
             builder: (sheetContext) => Padding(
               padding: MediaQuery.of(sheetContext).viewInsets,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  FTileGroup(
-                    children: [
-                      FTile(
-                        title: Text(l10n.discussionAllImagesFailed),
-                        subtitle: Text(l10n.discussionAllImagesFailedBody),
-                      ),
-                      FTile(
-                        title: const Text(''),
-                        suffix: FButton(
-                          variant: FButtonVariant.destructive,
-                          onPress: () => Navigator.of(sheetContext).pop(true),
-                          child: Text(l10n.discussionSendWithoutImages),
+              child: SafeArea(
+                top: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FTileGroup(
+                      children: [
+                        FTile(
+                          title: Text(l10n.discussionAllImagesFailed),
+                          subtitle: Text(l10n.discussionAllImagesFailedBody),
                         ),
-                      ),
-                      FTile(
-                        title: const Text(''),
-                        suffix: FButton(
-                          onPress: () => Navigator.of(sheetContext).pop(false),
-                          child: Text(l10n.commonCancel),
+                        FTile(
+                          title: const Text(''),
+                          suffix: FButton(
+                            variant: FButtonVariant.destructive,
+                            onPress: () => Navigator.of(sheetContext).pop(true),
+                            child: Text(l10n.discussionSendWithoutImages),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                        FTile(
+                          title: const Text(''),
+                          suffix: FButton(
+                            onPress: () =>
+                                Navigator.of(sheetContext).pop(false),
+                            child: Text(l10n.commonCancel),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           );

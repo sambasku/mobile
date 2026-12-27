@@ -30,13 +30,13 @@ void main() {
     expect(item.lemma, 'makatn');
     expect(mySubmissionTitle(l10n, item), 'makatn');
     expect(mySubmissionKindLabel(l10n, item.entityType), 'Usul kata baru');
-    expect(mySubmissionStatusLabel(l10n, item.status), 'Menunggu pengecekan');
+    expect(mySubmissionStatusLabel(l10n, item.status), 'Menunggu persetujuan');
     // Kata logged-in langsung tayang → word_id ada, bisa dibuka meski pending.
     expect(item.canOpenWord, isTrue);
     expect(item.isSuggestion, isFalse);
     expect(
       mySubmissionSubtitle(l10n, item, '21 Sep 2026 07:00'),
-      'Usul kata baru · Menunggu pengecekan · 21 Sep 2026 07:00',
+      'Usul kata baru · Menunggu persetujuan · 21 Sep 2026 07:00',
     );
   });
 

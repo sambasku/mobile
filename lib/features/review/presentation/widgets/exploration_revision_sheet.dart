@@ -45,67 +45,70 @@ class _ExplorationRevisionSheetState extends State<_ExplorationRevisionSheet> {
 
     return Padding(
       padding: EdgeInsets.only(bottom: bottom),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: theme.colors.border,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
-            ),
-            const Gap(16),
-            Text(
-              l10n.reviewExploreRevisionSheetTitle,
-              style: theme.typography.body.lg.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const Gap(4),
-            Text(
-              l10n.reviewExploreRevisionSheetBody,
-              style: theme.typography.body.sm.copyWith(
-                color: theme.colors.mutedForeground,
-              ),
-            ),
-            const Gap(16),
-            FTextField(
-              control: FTextFieldControl.managed(
-                controller: _controller,
-                onChange: (_) => setState(() {}),
-              ),
-              label: Text(l10n.reviewExploreRevisionNoteLabel),
-              hint: l10n.reviewExploreRevisionNoteHint,
-              maxLines: 4,
-              autofocus: true,
-            ),
-            const Gap(16),
-            Row(
-              children: [
-                Expanded(
-                  child: FButton(
-                    variant: FButtonVariant.outline,
-                    onPress: () => Navigator.pop(context),
-                    child: Text(l10n.commonCancel),
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: theme.colors.border,
+                    borderRadius: BorderRadius.circular(999),
                   ),
                 ),
-                const Gap(10),
-                Expanded(
-                  child: FButton(
-                    onPress: canSubmit ? _submit : null,
-                    child: Text(l10n.reviewExploreRevisionSubmit),
-                  ),
+              ),
+              const Gap(16),
+              Text(
+                l10n.reviewExploreRevisionSheetTitle,
+                style: theme.typography.body.lg.copyWith(
+                  fontWeight: FontWeight.w700,
                 ),
-              ],
-            ),
-          ],
+              ),
+              const Gap(4),
+              Text(
+                l10n.reviewExploreRevisionSheetBody,
+                style: theme.typography.body.sm.copyWith(
+                  color: theme.colors.mutedForeground,
+                ),
+              ),
+              const Gap(16),
+              FTextField(
+                control: FTextFieldControl.managed(
+                  controller: _controller,
+                  onChange: (_) => setState(() {}),
+                ),
+                label: Text(l10n.reviewExploreRevisionNoteLabel),
+                hint: l10n.reviewExploreRevisionNoteHint,
+                maxLines: 4,
+                autofocus: true,
+              ),
+              const Gap(16),
+              Row(
+                children: [
+                  Expanded(
+                    child: FButton(
+                      variant: FButtonVariant.outline,
+                      onPress: () => Navigator.pop(context),
+                      child: Text(l10n.commonCancel),
+                    ),
+                  ),
+                  const Gap(10),
+                  Expanded(
+                    child: FButton(
+                      onPress: canSubmit ? _submit : null,
+                      child: Text(l10n.reviewExploreRevisionSubmit),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

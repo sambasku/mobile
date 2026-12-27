@@ -2532,13 +2532,13 @@ abstract class AppLocalizations {
   /// Subtitle chip Verifikator di halaman Tim Kami
   ///
   /// In id, this message translates to:
-  /// **'Memeriksa usulan warga supaya konten tetap akurat dan layak tayang.'**
+  /// **'Memberi persetujuan pada usulan warga supaya konten yang tayang tetap akurat.'**
   String get aboutVerifiersSectionBody;
 
   /// Subtitle chip Warga di halaman Tim Kami
   ///
   /// In id, this message translates to:
-  /// **'Mengusulkan kata, perbaikan, dan rekaman suara. Entri tayang setelah diverifikasi.'**
+  /// **'Mengusulkan kata, perbaikan, dan rekaman suara. Usulan tayang setelah disetujui.'**
   String get aboutContributorsSectionBody;
 
   /// No description provided for @aboutSupportTitle.
@@ -2562,7 +2562,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutTogetherBody.
   ///
   /// In id, this message translates to:
-  /// **'Platform ini dirawat orang-orang yang mengusulkan konten, memeriksa entri, dan merekam pelafalan.'**
+  /// **'Platform ini dirawat orang-orang yang mengusulkan konten, memberi persetujuan, dan merekam pelafalan.'**
   String get aboutTogetherBody;
 
   /// No description provided for @aboutContributorsTitle.
@@ -2574,7 +2574,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutContributorsBody.
   ///
   /// In id, this message translates to:
-  /// **'Mengusulkan kata, perbaikan, dan merekam cara mengucapkan supaya bisa didengar. Entri tayang setelah verifikasi.'**
+  /// **'Mengusulkan kata, perbaikan, dan merekam cara mengucapkan supaya bisa didengar. Usulan tayang setelah disetujui.'**
   String get aboutContributorsBody;
 
   /// No description provided for @aboutVerifiersTitle.
@@ -2586,7 +2586,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutVerifiersBody.
   ///
   /// In id, this message translates to:
-  /// **'Memeriksa usulan sebelum tayang.'**
+  /// **'Memberi persetujuan pada usulan warga.'**
   String get aboutVerifiersBody;
 
   /// No description provided for @aboutSponsorsSectionTitle.
@@ -3276,7 +3276,7 @@ abstract class AppLocalizations {
   /// Label tipe inbox: makna needs_review setelah downvote massal
   ///
   /// In id, this message translates to:
-  /// **'Makna perlu ditinjau'**
+  /// **'Makna menunggu persetujuan'**
   String get notificationTypeMeaningNeedsReview;
 
   /// Aksi header tab Kontribusi (verifikator): pintasan form usul kata
@@ -3534,13 +3534,13 @@ abstract class AppLocalizations {
   /// Chip foto komentar status pending_review
   ///
   /// In id, this message translates to:
-  /// **'Foto menunggu pengecekan'**
+  /// **'Foto menunggu persetujuan'**
   String get commentPhotoPending;
 
   /// Toast setelah kirim komentar dengan foto staging
   ///
   /// In id, this message translates to:
-  /// **'Foto sedang dicek tim kami'**
+  /// **'Foto menunggu persetujuan.'**
   String get commentPhotoCheckedNote;
 
   /// No description provided for @commentPhotoUploadFailed.
@@ -4668,7 +4668,7 @@ abstract class AppLocalizations {
   /// No description provided for @suggestEntryTileContributorSubtitle.
   ///
   /// In id, this message translates to:
-  /// **'Perbaikan kata yang sudah tayang menunggu persetujuan admin'**
+  /// **'Perbaikan kata yang sudah tayang menunggu persetujuan.'**
   String get suggestEntryTileContributorSubtitle;
 
   /// No description provided for @suggestPreSubmitVerifierCta.
@@ -4716,7 +4716,7 @@ abstract class AppLocalizations {
   /// No description provided for @suggestSuccessPublishedPending.
   ///
   /// In id, this message translates to:
-  /// **'Perubahan sudah tayang di \"{label}\". Statusnya tetap menunggu pengecekan.'**
+  /// **'Perubahan sudah tayang di \"{label}\". Masih menunggu persetujuan.'**
   String suggestSuccessPublishedPending(String label);
 
   /// No description provided for @suggestPickMeaning.
@@ -4758,7 +4758,7 @@ abstract class AppLocalizations {
   /// No description provided for @suggestExampleQueuedToast.
   ///
   /// In id, this message translates to:
-  /// **'Contoh kalimat masuk antrean pengecekan.'**
+  /// **'Contoh kalimat masuk antrean persetujuan.'**
   String get suggestExampleQueuedToast;
 
   /// No description provided for @suggestSubmitFailed.
@@ -4902,13 +4902,13 @@ abstract class AppLocalizations {
   /// Keterangan di atas tombol kirim: kontributor, kata belum terverifikasi.
   ///
   /// In id, this message translates to:
-  /// **'Langsung tayang, lalu dicek admin.'**
+  /// **'Langsung tayang. Persetujuan menyusul.'**
   String get suggestAfterSubmitPublishedFirst;
 
   /// Keterangan di atas tombol kirim: usulan masuk antrean.
   ///
   /// In id, this message translates to:
-  /// **'Admin meninjau dulu. Isi yang tayang belum berubah.'**
+  /// **'Usulan akan tayang setelah disetujui. Isi yang sedang tayang belum berubah.'**
   String get suggestAfterSubmitQueued;
 
   /// Semantics badge lemma di form usulan perubahan
@@ -8878,13 +8878,13 @@ abstract class AppLocalizations {
   /// No description provided for @dictMicFactReviewTitle.
   ///
   /// In id, this message translates to:
-  /// **'Ditinjau sebelum tayang'**
+  /// **'Tayang setelah disetujui'**
   String get dictMicFactReviewTitle;
 
   /// No description provided for @dictMicFactReviewBody.
   ///
   /// In id, this message translates to:
-  /// **'Rekaman dikirim ke server SambasKu dan masuk antrean review. Nama penutur opsional - boleh kirim tanpa nama.'**
+  /// **'Rekaman dikirim ke SambasKu dan menunggu persetujuan. Nama penutur opsional - boleh kirim tanpa nama.'**
   String get dictMicFactReviewBody;
 
   /// No description provided for @dictMicFactOnlyRecordTitle.
@@ -8968,13 +8968,13 @@ abstract class AppLocalizations {
   /// No description provided for @dictPendingCheck.
   ///
   /// In id, this message translates to:
-  /// **'Menunggu pengecekan'**
+  /// **'Menunggu persetujuan'**
   String get dictPendingCheck;
 
   /// No description provided for @dictUnverifiedWarning.
   ///
   /// In id, this message translates to:
-  /// **'Kata ini belum dicek tim SambasKu, jadi makna atau terjemahannya bisa saja kurang pas'**
+  /// **'Kata ini belum disetujui, jadi makna atau terjemahannya bisa saja kurang pas'**
   String get dictUnverifiedWarning;
 
   /// No description provided for @dictReview.
@@ -8986,7 +8986,7 @@ abstract class AppLocalizations {
   /// No description provided for @dictImageUnderReview.
   ///
   /// In id, this message translates to:
-  /// **'Gambar sedang dalam peninjauan.'**
+  /// **'Gambar menunggu persetujuan.'**
   String get dictImageUnderReview;
 
   /// No description provided for @dictLoginToReportPhoto.
@@ -9028,7 +9028,7 @@ abstract class AppLocalizations {
   /// Semantics label ikon menunggu per baris makna
   ///
   /// In id, this message translates to:
-  /// **'Makna menunggu pengecekan'**
+  /// **'Makna menunggu persetujuan'**
   String get dictMeaningPendingCheck;
 
   /// No description provided for @dictPronunciationLine.
@@ -9064,7 +9064,7 @@ abstract class AppLocalizations {
   /// No description provided for @dictImagePendingReview.
   ///
   /// In id, this message translates to:
-  /// **'Gambar menunggu tinjauan'**
+  /// **'Gambar menunggu persetujuan'**
   String get dictImagePendingReview;
 
   /// No description provided for @dictViolenceImage.
@@ -9724,7 +9724,7 @@ abstract class AppLocalizations {
   /// Subtitle empty tab Usulan
   ///
   /// In id, this message translates to:
-  /// **'Belum ada usulan kata yang menunggu peninjauan.'**
+  /// **'Belum ada usulan kata yang menunggu persetujuan.'**
   String get hotTopicsTabEmptyProposedBody;
 
   /// Subtitle empty tab Hits
@@ -9760,7 +9760,7 @@ abstract class AppLocalizations {
   /// No description provided for @hotTopicsTabProposedBlurb.
   ///
   /// In id, this message translates to:
-  /// **'Usulan kata menunggu peninjauan'**
+  /// **'Usulan kata menunggu persetujuan'**
   String get hotTopicsTabProposedBlurb;
 
   /// No description provided for @hotTopicsTabSearchedBlurb.
@@ -10240,7 +10240,7 @@ abstract class AppLocalizations {
   /// No description provided for @dictRecThanks.
   ///
   /// In id, this message translates to:
-  /// **'Terima kasih, rekaman menunggu pengecekan'**
+  /// **'Terima kasih, rekaman menunggu persetujuan'**
   String get dictRecThanks;
 
   /// No description provided for @dictRecDialectOptional.
@@ -11458,7 +11458,7 @@ abstract class AppLocalizations {
   /// Toast saat kata usulan belum ditinjau
   ///
   /// In id, this message translates to:
-  /// **'Kata ini masih menunggu tinjauan verifikator'**
+  /// **'Kata ini masih menunggu persetujuan.'**
   String get feedPendingToast;
 
   /// Pesan gagal memuat feed
@@ -12430,7 +12430,7 @@ abstract class AppLocalizations {
   /// Penjelasan kondisi kosong notifikasi
   ///
   /// In id, this message translates to:
-  /// **'Status usulan yang sudah direview akan muncul di sini.'**
+  /// **'Status usulan yang sudah diputuskan akan muncul di sini.'**
   String get notificationEmptyBody;
 
   /// Label tombol saat menandai notifikasi
@@ -12544,7 +12544,7 @@ abstract class AppLocalizations {
   /// Status usulan menunggu pengecekan
   ///
   /// In id, this message translates to:
-  /// **'Menunggu pengecekan'**
+  /// **'Menunggu persetujuan'**
   String get myContributionPending;
 
   /// Pesan usulan tidak ditemukan
@@ -12580,7 +12580,7 @@ abstract class AppLocalizations {
   /// Label waktu usulan ditinjau
   ///
   /// In id, this message translates to:
-  /// **'Ditinjau'**
+  /// **'Sudah diputuskan'**
   String get myContributionReviewed;
 
   /// Label baris aksi usulan
@@ -12616,7 +12616,7 @@ abstract class AppLocalizations {
   /// Teks skeleton meta usulan
   ///
   /// In id, this message translates to:
-  /// **'Usul kata baru · Menunggu pengecekan · 21 Sep 2026 00:00'**
+  /// **'Usul kata baru · Menunggu persetujuan · 21 Sep 2026 00:00'**
   String get myContributionsSkeletonMeta;
 
   /// Judul halaman vote saya
@@ -14134,7 +14134,7 @@ abstract class AppLocalizations {
   /// No description provided for @usahaProposalsEmptyHint.
   ///
   /// In id, this message translates to:
-  /// **'Status usulan yang sudah ditinjau akan muncul di sini.'**
+  /// **'Status usulan yang sudah diputuskan akan muncul di sini.'**
   String get usahaProposalsEmptyHint;
 
   /// No description provided for @usahaSayaTitle.
@@ -14224,19 +14224,19 @@ abstract class AppLocalizations {
   /// No description provided for @usahaChangeSent.
   ///
   /// In id, this message translates to:
-  /// **'Pengajuan terkirim'**
+  /// **'Usulan terkirim'**
   String get usahaChangeSent;
 
   /// No description provided for @usahaChangeSentBody.
   ///
   /// In id, this message translates to:
-  /// **'Admin akan meninjau dulu. Statusnya muncul di Usulan saya.'**
+  /// **'Perubahan tayang setelah usulan disetujui. Statusnya muncul di Usulan saya.'**
   String get usahaChangeSentBody;
 
   /// No description provided for @usahaChangeFailed.
   ///
   /// In id, this message translates to:
-  /// **'Gagal mengajukan'**
+  /// **'Gagal mengirim usulan'**
   String get usahaChangeFailed;
 
   /// No description provided for @usahaItemName.
@@ -14350,7 +14350,7 @@ abstract class AppLocalizations {
   /// No description provided for @culinaryProposalsEmptyHint.
   ///
   /// In id, this message translates to:
-  /// **'Status usulan yang sudah ditinjau akan muncul di sini.'**
+  /// **'Status usulan yang sudah diputuskan akan muncul di sini.'**
   String get culinaryProposalsEmptyHint;
 
   /// No description provided for @culinaryProposalsEmptyCta.
@@ -14368,7 +14368,7 @@ abstract class AppLocalizations {
   /// No description provided for @culinaryProposalsCancelBody.
   ///
   /// In id, this message translates to:
-  /// **'Usulan yang dibatalkan tidak dikirim ke peninjau.'**
+  /// **'Usulan yang dibatalkan tidak masuk antrean persetujuan.'**
   String get culinaryProposalsCancelBody;
 
   /// No description provided for @culinaryProposalsCancelFailed.
@@ -14812,7 +14812,7 @@ abstract class AppLocalizations {
   /// No description provided for @layananStatusPending.
   ///
   /// In id, this message translates to:
-  /// **'Menunggu tinjauan'**
+  /// **'Menunggu persetujuan'**
   String get layananStatusPending;
 
   /// No description provided for @layananStatusRevision.
@@ -15034,7 +15034,7 @@ abstract class AppLocalizations {
   /// Subjudul sheet pilih jenis usulan karya
   ///
   /// In id, this message translates to:
-  /// **'Pilih musik, film, atau buku. Tahun dan kaitan Sambas dilengkapi saat tinjauan.'**
+  /// **'Pilih musik, film, atau buku. Tahun dan kaitan Sambas diisi di form.'**
   String get karyaContributePickSubtitle;
 
   /// CTA unggah cover lagu saat belum ada file (legacy key)
@@ -15076,7 +15076,7 @@ abstract class AppLocalizations {
   /// Hint body halaman cover-only
   ///
   /// In id, this message translates to:
-  /// **'Pilih gambar, lalu kirim. Tim kami cek dulu sebelum tayang.'**
+  /// **'Pilih gambar, lalu kirim. Usulan sampul tayang setelah disetujui.'**
   String get karyaCoverPageHint;
 
   /// Error sheet bila submit cover-only tanpa gambar siap
@@ -15340,7 +15340,7 @@ abstract class AppLocalizations {
   /// No description provided for @karyaStatusPending.
   ///
   /// In id, this message translates to:
-  /// **'Menunggu tinjauan'**
+  /// **'Menunggu persetujuan'**
   String get karyaStatusPending;
 
   /// No description provided for @karyaStatusRevision.
@@ -17560,7 +17560,7 @@ abstract class AppLocalizations {
   /// No description provided for @encyclopediaContributeIntro.
   ///
   /// In id, this message translates to:
-  /// **'Bantu melengkapi khazanah Sambas dengan menulis artikel atau mengusulkan perbaikan.'**
+  /// **'Bantu melengkapi khazanah Sambas dengan menulis artikel atau mengusulkan perbaikan. Usulan akan tayang setelah disetujui.'**
   String get encyclopediaContributeIntro;
 
   /// No description provided for @encyclopediaFieldTitle.
@@ -17668,13 +17668,13 @@ abstract class AppLocalizations {
   /// No description provided for @encyclopediaSubmitSuccessTitle.
   ///
   /// In id, this message translates to:
-  /// **'Usulan Terkirim!'**
+  /// **'Usulan terkirim'**
   String get encyclopediaSubmitSuccessTitle;
 
   /// No description provided for @encyclopediaSubmitSuccessBody.
   ///
   /// In id, this message translates to:
-  /// **'Terima kasih atas kontribusi kamu. Usulan akan ditinjau oleh tim kurator.'**
+  /// **'Terima kasih. Usulanmu akan tayang setelah disetujui.'**
   String get encyclopediaSubmitSuccessBody;
 
   /// No description provided for @encyclopediaMyContributionsTitle.
@@ -17692,7 +17692,7 @@ abstract class AppLocalizations {
   /// No description provided for @encyclopediaStatusPending.
   ///
   /// In id, this message translates to:
-  /// **'Menunggu Review'**
+  /// **'Menunggu persetujuan'**
   String get encyclopediaStatusPending;
 
   /// No description provided for @encyclopediaStatusApproved.
@@ -22090,7 +22090,7 @@ abstract class AppLocalizations {
   /// No description provided for @culinaryOperationalSentBody.
   ///
   /// In id, this message translates to:
-  /// **'Status baru akan tayang setelah admin setujui.'**
+  /// **'Status baru tayang setelah usulan disetujui.'**
   String get culinaryOperationalSentBody;
 
   /// No description provided for @culinaryProposalFailed.
@@ -22216,7 +22216,7 @@ abstract class AppLocalizations {
   /// No description provided for @exploreEditSentBody.
   ///
   /// In id, this message translates to:
-  /// **'Admin akan meninjau dulu. Perubahan tayang setelah disetujui.'**
+  /// **'Perubahan tayang setelah usulan disetujui.'**
   String get exploreEditSentBody;
 
   /// No description provided for @exploreEditFailed.
@@ -22774,7 +22774,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeProposalsCancelBody.
   ///
   /// In id, this message translates to:
-  /// **'Usulan yang dibatalkan tidak dikirim ke peninjau.'**
+  /// **'Usulan yang dibatalkan tidak masuk antrean persetujuan.'**
   String get placeProposalsCancelBody;
 
   /// No description provided for @placeProposalsCancelAction.
@@ -22810,7 +22810,7 @@ abstract class AppLocalizations {
   /// No description provided for @placeProposalsEmptyBody.
   ///
   /// In id, this message translates to:
-  /// **'Status usulan yang sudah direview akan muncul di sini.'**
+  /// **'Status usulan yang sudah diputuskan akan muncul di sini.'**
   String get placeProposalsEmptyBody;
 
   /// No description provided for @placeProposalsKindNew.
@@ -22876,7 +22876,7 @@ abstract class AppLocalizations {
   /// No description provided for @culinaryFormLinkIntro.
   ///
   /// In id, this message translates to:
-  /// **'Pilih kuliner dan usaha yang menjualnya. Tim kami cek dulu sebelum tayang.'**
+  /// **'Pilih kuliner dan usaha yang menjualnya. Usulan akan tayang setelah disetujui.'**
   String get culinaryFormLinkIntro;
 
   /// No description provided for @culinaryFormFieldCuisine.
@@ -23008,7 +23008,7 @@ abstract class AppLocalizations {
   /// No description provided for @contributeFormIntro.
   ///
   /// In id, this message translates to:
-  /// **'Cukup isi {fields}. Yang lain boleh dikosongkan. Tim kami cek dulu sebelum tayang.'**
+  /// **'Cukup isi {fields}. Yang lain boleh dikosongkan. Usulan akan tayang setelah disetujui.'**
   String contributeFormIntro(String fields);
 
   /// No description provided for @contributeFormNeedName.
@@ -23074,7 +23074,7 @@ abstract class AppLocalizations {
   /// No description provided for @contributeFormEditIntro.
   ///
   /// In id, this message translates to:
-  /// **'Ubah yang perlu saja. Tim kami cek dulu sebelum perubahannya tayang.'**
+  /// **'Ubah yang perlu saja. Perubahan tayang setelah usulan disetujui.'**
   String get contributeFormEditIntro;
 
   /// No description provided for @contributeFormSubmit.
@@ -23104,7 +23104,7 @@ abstract class AppLocalizations {
   /// No description provided for @contributeFormSent.
   ///
   /// In id, this message translates to:
-  /// **'Usulan terkirim. Tim kami cek dulu ya.'**
+  /// **'Usulan terkirim. Usulanmu akan tayang setelah disetujui.'**
   String get contributeFormSent;
 
   /// No description provided for @contributeFormFailed.
@@ -24088,13 +24088,13 @@ abstract class AppLocalizations {
   /// No description provided for @contributeBulkSentPending.
   ///
   /// In id, this message translates to:
-  /// **'Yuk, tambah kata Sambas yang kamu tahu. Nanti warga ikut memeriksanya.'**
+  /// **'Yuk, tambah kata Sambas yang kamu tahu. Usulan akan tayang setelah disetujui.'**
   String get contributeBulkSentPending;
 
   /// No description provided for @contributeBulkSentGuest.
   ///
   /// In id, this message translates to:
-  /// **'Kamu menambah kata sebagai Anonim. Nanti warga ikut memeriksanya.'**
+  /// **'Kamu menambah kata sebagai Anonim. Usulan akan tayang setelah disetujui.'**
   String get contributeBulkSentGuest;
 
   /// No description provided for @contributeBulkMaxRowsHint.
@@ -24586,7 +24586,7 @@ abstract class AppLocalizations {
   /// No description provided for @discussionSentPending.
   ///
   /// In id, this message translates to:
-  /// **'Permintaan terkirim, menunggu pengecekan'**
+  /// **'Usulan terkirim. Menunggu persetujuan.'**
   String get discussionSentPending;
 
   /// Toast setelah create diskusi auto-publish (#338)
@@ -25432,7 +25432,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventProposalCancelBody.
   ///
   /// In id, this message translates to:
-  /// **'Usulan yang dibatalkan tidak dikirim ke peninjau.'**
+  /// **'Usulan yang dibatalkan tidak masuk antrean persetujuan.'**
   String get eventProposalCancelBody;
 
   /// No description provided for @eventProposalCancelCta.
@@ -25480,7 +25480,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventProposalsEmptyHint.
   ///
   /// In id, this message translates to:
-  /// **'Status usulan yang sudah direview akan muncul di sini.'**
+  /// **'Status usulan yang sudah diputuskan akan muncul di sini.'**
   String get eventProposalsEmptyHint;
 
   /// No description provided for @eventProposalsLoadFailedShort.
@@ -26746,7 +26746,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventProposalCancelConfirmDesc.
   ///
   /// In id, this message translates to:
-  /// **'Usulan yang dibatalkan tidak dikirim ke peninjau.'**
+  /// **'Usulan yang dibatalkan tidak masuk antrean persetujuan.'**
   String get eventProposalCancelConfirmDesc;
 
   /// No description provided for @eventProposalCancelAction.
@@ -26770,7 +26770,7 @@ abstract class AppLocalizations {
   /// No description provided for @eventProposalEmptyReviewedHint.
   ///
   /// In id, this message translates to:
-  /// **'Status usulan yang sudah direview akan muncul di sini.'**
+  /// **'Status usulan yang sudah diputuskan akan muncul di sini.'**
   String get eventProposalEmptyReviewedHint;
 
   /// No description provided for @eventProposalLoadFailedTitle.
@@ -27196,13 +27196,13 @@ abstract class AppLocalizations {
   /// Hint syarat jumlah pengajuan terkirim di form verifikator
   ///
   /// In id, this message translates to:
-  /// **'Pengajuan butuh minimal 5 pengajuan yang sudah dikirim (disetujui atau ditolak sama saja).'**
+  /// **'Butuh minimal 5 usulan yang sudah dikirim (disetujui atau ditolak sama saja).'**
   String get verifierApplicationContributionHint;
 
   /// Pesan error VERIFIER_SUBMISSIONS_TOO_LOW saat submit
   ///
   /// In id, this message translates to:
-  /// **'Kamu perlu minimal 5 pengajuan yang sudah dikirim sebelum mengajukan verifikator.'**
+  /// **'Kamu perlu minimal 5 usulan yang sudah dikirim sebelum mendaftar jadi verifikator.'**
   String get verifierApplicationSubmissionsTooLow;
 
   /// No description provided for @verifierApplicationRequirementTitle.
@@ -27214,7 +27214,7 @@ abstract class AppLocalizations {
   /// No description provided for @verifierApplicationRequirementBody.
   ///
   /// In id, this message translates to:
-  /// **'Minimal 5 pengajuan yang sudah dikirim (usul kata/kontribusi). Disetujui atau ditolak sama saja. Setelah itu isi formulir; admin yang memutuskan.'**
+  /// **'Minimal 5 usulan yang sudah dikirim (usul kata/kontribusi). Disetujui atau ditolak sama saja. Setelah itu isi formulir; admin yang memutuskan.'**
   String get verifierApplicationRequirementBody;
 
   /// No description provided for @verifierApplicationBenefitTitle.
@@ -27848,7 +27848,7 @@ abstract class AppLocalizations {
   /// No description provided for @wordImagePendingReview.
   ///
   /// In id, this message translates to:
-  /// **'Menunggu tinjauan'**
+  /// **'Menunggu persetujuan'**
   String get wordImagePendingReview;
 
   /// No description provided for @wordImageCensoredHint.
@@ -27998,7 +27998,7 @@ abstract class AppLocalizations {
   /// No description provided for @pendingCheckTitle.
   ///
   /// In id, this message translates to:
-  /// **'Menunggu pengecekan'**
+  /// **'Menunggu persetujuan'**
   String get pendingCheckTitle;
 
   /// No description provided for @adminAnalyticsSkeletonKata.
@@ -28058,13 +28058,13 @@ abstract class AppLocalizations {
   /// No description provided for @pendingCheckWordBody.
   ///
   /// In id, this message translates to:
-  /// **'Kata ini belum diperiksa tim Sambasku. Makna atau terjemahannya bisa saja kurang tepat.'**
+  /// **'Kata ini belum disetujui. Makna atau terjemahannya bisa saja kurang tepat.'**
   String get pendingCheckWordBody;
 
   /// No description provided for @pendingCheckAudioBody.
   ///
   /// In id, this message translates to:
-  /// **'Audio ini belum diperiksa tim Sambasku. Pelafalannya bisa saja kurang tepat.'**
+  /// **'Audio ini belum disetujui. Pelafalannya bisa saja kurang tepat.'**
   String get pendingCheckAudioBody;
 
   /// No description provided for @cropPhotoTitle.
@@ -28538,7 +28538,7 @@ abstract class AppLocalizations {
   /// Toast sukses edit OP re-queue pending
   ///
   /// In id, this message translates to:
-  /// **'Suntingan dikirim - menunggu tinjauan lagi'**
+  /// **'Suntingan terkirim. Menunggu persetujuan lagi.'**
   String get discussionEditQueued;
 
   /// Toast setelah edit OP tetap published (#338)
@@ -29600,7 +29600,7 @@ abstract class AppLocalizations {
   /// Status pending_correction
   ///
   /// In id, this message translates to:
-  /// **'Koreksi menunggu tinjauan'**
+  /// **'Koreksi menunggu persetujuan'**
   String get jinyeLemmaPendingCorrection;
 
   /// Toast sukses propose
@@ -29702,7 +29702,7 @@ abstract class AppLocalizations {
   /// Error promote example
   ///
   /// In id, this message translates to:
-  /// **'Gagal mengajukan jadi contoh'**
+  /// **'Gagal mengusulkan jadi contoh'**
   String get jinyePromoteFailed;
 
   /// CTA promote foto Jinye jadi foto lemma
@@ -29738,7 +29738,7 @@ abstract class AppLocalizations {
   /// Error promote foto
   ///
   /// In id, this message translates to:
-  /// **'Gagal mengajukan jadi foto lemma'**
+  /// **'Gagal mengusulkan jadi foto lemma'**
   String get jinyePromoteImageFailed;
 
   /// Label atribusi foto lemma hasil promote Jinye
@@ -29828,7 +29828,7 @@ abstract class AppLocalizations {
   /// Judul section pending di detail Jinye (verifikator)
   ///
   /// In id, this message translates to:
-  /// **'Menunggu tinjauan'**
+  /// **'Menunggu persetujuan'**
   String get jinyeTranslatePendingSection;
 
   /// CTA approve usulan terjemahan
@@ -31476,7 +31476,7 @@ abstract class AppLocalizations {
   /// Hint empty state usulan komunitas
   ///
   /// In id, this message translates to:
-  /// **'Usulan yang kamu kirim akan tampil di sini setelah ditinjau.'**
+  /// **'Usulan yang kamu kirim akan tampil di sini.'**
   String get communityProposalsEmptyHint;
 
   /// CTA empty state ke form usul komunitas
@@ -31590,7 +31590,7 @@ abstract class AppLocalizations {
   /// Isi sheet konfirmasi batal usulan komunitas
   ///
   /// In id, this message translates to:
-  /// **'Usulan yang dibatalkan tidak akan masuk antrean tinjauan tim.'**
+  /// **'Usulan yang dibatalkan tidak masuk antrean persetujuan.'**
   String get communityProposalCancelBody;
 
   /// Aksi batal usulan komunitas
@@ -33342,7 +33342,7 @@ abstract class AppLocalizations {
   /// No description provided for @tuturAdatPhraseSubmitSuccess.
   ///
   /// In id, this message translates to:
-  /// **'Usulan terkirim. Menunggu tinjauan.'**
+  /// **'Usulan terkirim. Usulanmu akan tayang setelah disetujui.'**
   String get tuturAdatPhraseSubmitSuccess;
 
   /// No description provided for @tuturAdatPhraseSubmitFailed.
@@ -34356,7 +34356,7 @@ abstract class AppLocalizations {
   /// No description provided for @dictMeaningVerifiedBody.
   ///
   /// In id, this message translates to:
-  /// **'Makna ini sudah diperiksa dan dinyatakan sesuai.'**
+  /// **'Makna ini sudah disetujui.'**
   String get dictMeaningVerifiedBody;
 
   /// No description provided for @dictNotesSection.

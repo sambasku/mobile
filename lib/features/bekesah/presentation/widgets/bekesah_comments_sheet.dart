@@ -160,26 +160,29 @@ class _BekesahCommentsSheetState extends ConsumerState<BekesahCommentsSheet> {
       useSafeArea: true,
       builder: (sheetContext) => Padding(
         padding: MediaQuery.viewInsetsOf(sheetContext),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            FTileGroup(
-              children: [
-                FTile(
-                  title: Text(l10n.commentDeleteTitle),
-                  subtitle: Text(l10n.commentDeleteBody),
-                ),
-                FTile(
-                  title: Text(l10n.commentDeleteConfirm),
-                  onPress: () => Navigator.pop(sheetContext, true),
-                ),
-                FTile(
-                  title: Text(l10n.commentDeleteCancel),
-                  onPress: () => Navigator.pop(sheetContext, false),
-                ),
-              ],
-            ),
-          ],
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FTileGroup(
+                children: [
+                  FTile(
+                    title: Text(l10n.commentDeleteTitle),
+                    subtitle: Text(l10n.commentDeleteBody),
+                  ),
+                  FTile(
+                    title: Text(l10n.commentDeleteConfirm),
+                    onPress: () => Navigator.pop(sheetContext, true),
+                  ),
+                  FTile(
+                    title: Text(l10n.commentDeleteCancel),
+                    onPress: () => Navigator.pop(sheetContext, false),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -261,36 +264,33 @@ class _BekesahCommentsSheetState extends ConsumerState<BekesahCommentsSheet> {
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
                   sliver: SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) {
-                        if (index < _items.length) {
-                          final comment = _items[index];
-                          return _CommentTile(
-                            comment: comment,
-                            bekesahId: widget.bekesahId,
-                            mine: myId != null && myId == comment.userId,
-                            onDelete: () => _confirmDelete(comment),
-                          );
-                        }
-                        if (!_hasMore) return null;
-                        return Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: FButton(
-                            variant: FButtonVariant.ghost,
-                            onPress: _loadingMore ? null : _loadMore,
-                            prefix: _loadingMore
-                                ? const FCircularProgress(size: .sm)
-                                : null,
-                            child: Text(
-                              _loadingMore
-                                  ? l10n.commentLoading
-                                  : l10n.commentLoadMore,
-                            ),
-                          ),
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      if (index < _items.length) {
+                        final comment = _items[index];
+                        return _CommentTile(
+                          comment: comment,
+                          bekesahId: widget.bekesahId,
+                          mine: myId != null && myId == comment.userId,
+                          onDelete: () => _confirmDelete(comment),
                         );
-                      },
-                      childCount: _items.length + (_hasMore ? 1 : 0),
-                    ),
+                      }
+                      if (!_hasMore) return null;
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: FButton(
+                          variant: FButtonVariant.ghost,
+                          onPress: _loadingMore ? null : _loadMore,
+                          prefix: _loadingMore
+                              ? const FCircularProgress(size: .sm)
+                              : null,
+                          child: Text(
+                            _loadingMore
+                                ? l10n.commentLoading
+                                : l10n.commentLoadMore,
+                          ),
+                        ),
+                      );
+                    }, childCount: _items.length + (_hasMore ? 1 : 0)),
                   ),
                 ),
             ],

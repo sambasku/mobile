@@ -78,33 +78,39 @@ class ResetPasswordPage extends HookConsumerWidget {
         context: context,
         useRootNavigator: true,
         isScrollControlled: true,
+        useSafeArea: true,
         barrierColor: Colors.black54,
         builder: (sheetContext) => Padding(
           padding: MediaQuery.of(sheetContext).viewInsets,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FTileGroup(
-                children: [
-                  FTile(
-                    title: Text(AppLocalizations.of(context).authResetSuccess),
-                    subtitle: Text(next),
-                  ),
-                  FTile(
-                    title: const Text(''),
-                    suffix: FButton(
-                      onPress: () {
-                        Navigator.of(sheetContext).pop();
-                        context.go(AuthRouter.login.path);
-                      },
-                      child: Text(
-                        AppLocalizations.of(sheetContext).authLoginAction,
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FTileGroup(
+                  children: [
+                    FTile(
+                      title: Text(
+                        AppLocalizations.of(context).authResetSuccess,
+                      ),
+                      subtitle: Text(next),
+                    ),
+                    FTile(
+                      title: const Text(''),
+                      suffix: FButton(
+                        onPress: () {
+                          Navigator.of(sheetContext).pop();
+                          context.go(AuthRouter.login.path);
+                        },
+                        child: Text(
+                          AppLocalizations.of(sheetContext).authLoginAction,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       );

@@ -170,33 +170,37 @@ class _CloudinaryUploadPageState extends ConsumerState<_CloudinaryUploadPage> {
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
-      builder: (sheetContext) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          FTileGroup(
-            children: [
-              FTile(
-                title: const Text('Hapus dari Cloudinary?'),
-                subtitle: Text(item.publicId),
-              ),
-              FTile(
-                title: const SizedBox.shrink(),
-                suffix: FButton(
-                  variant: FButtonVariant.destructive,
-                  onPress: () => Navigator.of(sheetContext).pop(true),
-                  child: const Text('Hapus'),
+      useSafeArea: true,
+      builder: (sheetContext) => SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FTileGroup(
+              children: [
+                FTile(
+                  title: const Text('Hapus dari Cloudinary?'),
+                  subtitle: Text(item.publicId),
                 ),
-              ),
-              FTile(
-                title: const SizedBox.shrink(),
-                suffix: FButton(
-                  onPress: () => Navigator.of(sheetContext).pop(false),
-                  child: const Text('Batal'),
+                FTile(
+                  title: const SizedBox.shrink(),
+                  suffix: FButton(
+                    variant: FButtonVariant.destructive,
+                    onPress: () => Navigator.of(sheetContext).pop(true),
+                    child: const Text('Hapus'),
+                  ),
                 ),
-              ),
-            ],
-          ),
-        ],
+                FTile(
+                  title: const SizedBox.shrink(),
+                  suffix: FButton(
+                    onPress: () => Navigator.of(sheetContext).pop(false),
+                    child: const Text('Batal'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
     if (ok != true || !mounted) return;
@@ -234,10 +238,7 @@ class _CloudinaryUploadPageState extends ConsumerState<_CloudinaryUploadPage> {
         ],
         if (error != null) ...[
           const Gap(8),
-          Text(
-            error,
-            style: const TextStyle(fontSize: 12, color: Colors.red),
-          ),
+          Text(error, style: const TextStyle(fontSize: 12, color: Colors.red)),
         ],
         const Gap(16),
         if (_results.isNotEmpty)

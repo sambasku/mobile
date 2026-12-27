@@ -28,39 +28,46 @@ class ChangePasswordPage extends HookConsumerWidget {
     useListenable(confirmPassword);
 
     // Sukses → bottom sheet → logout paksa → login ulang dengan password baru
-    ref.listen(changePasswordProvider.select((s) => s.successMessage), (_, next) async {
+    ref.listen(changePasswordProvider.select((s) => s.successMessage), (
+      _,
+      next,
+    ) async {
       if (next == null || !context.mounted) return;
       final auth = ref.read(authStatusProvider.notifier);
       await showModalBottomSheet<void>(
         context: context,
         useRootNavigator: true,
         isScrollControlled: true,
+        useSafeArea: true,
         barrierColor: Colors.black54,
         builder: (sheetContext) => Padding(
           padding: MediaQuery.of(sheetContext).viewInsets,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FTileGroup(
-                children: [
-                  FTile(
-                    title: Text(
-                      AppLocalizations.of(sheetContext).passwordChangeSuccess,
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FTileGroup(
+                  children: [
+                    FTile(
+                      title: Text(
+                        AppLocalizations.of(sheetContext).passwordChangeSuccess,
+                      ),
+                      subtitle: Text(next),
                     ),
-                    subtitle: Text(next),
-                  ),
-                  FTile(
-                    title: const Text(''),
-                    suffix: FButton(
-                      onPress: () => Navigator.of(sheetContext).pop(),
-                      child: Text(
-                        AppLocalizations.of(sheetContext).passwordRelogin,
+                    FTile(
+                      title: const Text(''),
+                      suffix: FButton(
+                        onPress: () => Navigator.of(sheetContext).pop(),
+                        child: Text(
+                          AppLocalizations.of(sheetContext).passwordRelogin,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -79,19 +86,23 @@ class ChangePasswordPage extends HookConsumerWidget {
       });
     });
 
-    final newPasswordValid = newPassword.text.length >= 8 &&
+    final newPasswordValid =
+        newPassword.text.length >= 8 &&
         newPassword.text.contains(RegExp(r'[a-zA-Z]')) &&
         newPassword.text.contains(RegExp(r'[0-9]'));
     final passwordsMismatch =
         confirmPassword.text.isNotEmpty &&
         confirmPassword.text != newPassword.text;
-    final canSubmit = oldPassword.text.isNotEmpty &&
+    final canSubmit =
+        oldPassword.text.isNotEmpty &&
         newPasswordValid &&
         confirmPassword.text == newPassword.text &&
         newPassword.text != oldPassword.text &&
         !state.isSubmitting;
 
-    void submit() => ref.read(changePasswordProvider.notifier).submit(
+    void submit() => ref
+        .read(changePasswordProvider.notifier)
+        .submit(
           oldPassword: oldPassword.text,
           newPassword: newPassword.text,
           confirmPassword: confirmPassword.text,
@@ -104,7 +115,8 @@ class ChangePasswordPage extends HookConsumerWidget {
         title: Text(l10n.passwordChangeTitle),
         prefixes: [
           FHeaderAction.back(
-            onPress: () => context.canPop() ? context.pop() : context.go('/profile'),
+            onPress: () =>
+                context.canPop() ? context.pop() : context.go('/profile'),
           ),
         ],
       ),
@@ -130,9 +142,7 @@ class ChangePasswordPage extends HookConsumerWidget {
             controller: confirmPassword,
             enabled: !state.isSubmitting,
             label: Text(l10n.passwordConfirmNewLabel),
-            error: passwordsMismatch
-                ? Text(l10n.authPasswordMismatch)
-                : null,
+            error: passwordsMismatch ? Text(l10n.authPasswordMismatch) : null,
             textInputAction: .done,
             onSubmit: canSubmit ? (_) => submit() : null,
           ),

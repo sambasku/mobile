@@ -58,10 +58,7 @@ Future<void> showProfileAchievementListSheet(
   required List<Achievement> items,
 }) async {
   AnalyticsService.instance.logAchievementsView(tab: 'all');
-  final list = profileAchievementSheetItems(
-    username: username,
-    items: items,
-  );
+  final list = profileAchievementSheetItems(username: username, items: items);
   final l10n = AppLocalizations.of(context);
   final sheetTitle = username == null
       ? l10n.achievementTitle
@@ -81,50 +78,53 @@ Future<void> showProfileAchievementListSheet(
         minChildSize: 0.35,
         maxChildSize: 0.9,
         builder: (context, scrollController) {
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: theme.colors.border,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                    child: const SizedBox(width: 36, height: 4),
-                  ),
-                ),
-                const Gap(12),
-                Text(
-                  sheetTitle,
-                  style: theme.typography.body.md.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const Gap(8),
-                Expanded(
-                  child: ListView(
-                    controller: scrollController,
-                    children: [
-                      FTileGroup(
-                        children: [
-                          for (final item in list)
-                            AchievementTile(
-                              item: item,
-                              onTap: () => openProfileAchievementDetail(
-                                sheetContext,
-                                ref,
-                                username: username,
-                                item: item,
-                              ),
-                            ),
-                        ],
+          return SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: theme.colors.border,
+                        borderRadius: BorderRadius.circular(2),
                       ),
-                    ],
+                      child: const SizedBox(width: 36, height: 4),
+                    ),
                   ),
-                ),
-              ],
+                  const Gap(12),
+                  Text(
+                    sheetTitle,
+                    style: theme.typography.body.md.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const Gap(8),
+                  Expanded(
+                    child: ListView(
+                      controller: scrollController,
+                      children: [
+                        FTileGroup(
+                          children: [
+                            for (final item in list)
+                              AchievementTile(
+                                item: item,
+                                onTap: () => openProfileAchievementDetail(
+                                  sheetContext,
+                                  ref,
+                                  username: username,
+                                  item: item,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         },

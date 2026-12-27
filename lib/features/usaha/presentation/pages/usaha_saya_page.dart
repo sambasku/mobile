@@ -162,6 +162,7 @@ class _UsahaSayaPageState extends ConsumerState<UsahaSayaPage> {
           context: context,
           useRootNavigator: true,
           isScrollControlled: true,
+          useSafeArea: true,
           builder: (_) => _ItemSheet(title: l10n.usahaManageItemAdd),
         );
         if (item == null || !context.mounted) return;
@@ -271,6 +272,7 @@ class _UsahaSayaPageState extends ConsumerState<UsahaSayaPage> {
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (_) => _ItemSheet(title: l10n.usahaKindItemEdit, initial: item),
     );
     if (draft == null || !context.mounted) return;

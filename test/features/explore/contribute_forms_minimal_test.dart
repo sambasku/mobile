@@ -238,7 +238,7 @@ void main() {
     });
     expect(find.text('daftar usulan'), findsOneWidget);
     expect(
-      find.text('Usulan terkirim. Tim kami cek dulu ya.'),
+      find.text('Usulan terkirim. Usulanmu akan tayang setelah disetujui.'),
       findsOneWidget,
     );
   });

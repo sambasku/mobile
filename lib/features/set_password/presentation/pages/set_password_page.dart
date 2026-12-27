@@ -51,42 +51,45 @@ class SetPasswordPage extends HookConsumerWidget {
         context: context,
         useRootNavigator: true,
         isScrollControlled: true,
+        useSafeArea: true,
         barrierColor: Colors.black54,
         builder: (sheetContext) => Padding(
           padding: MediaQuery.of(sheetContext).viewInsets,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FTileGroup(
-                children: [
-                  FTile(
-                    title: Text(
-                      AppLocalizations.of(sheetContext).passwordCreated,
-                    ),
-                    subtitle: Text(
-                      loginWith.isEmpty
-                          ? next
-                          : AppLocalizations.of(
-                              sheetContext,
-                            ).passwordCreatedBody(loginWith),
-                    ),
-                  ),
-                  FTile(
-                    title: const Text(''),
-                    suffix: FButton(
-                      onPress: () async {
-                        Navigator.of(sheetContext).pop();
-                        await ref.read(authStatusProvider.notifier).logout();
-                        if (context.mounted) context.go('/login');
-                      },
-                      child: Text(
-                        AppLocalizations.of(sheetContext).passwordRelogin,
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FTileGroup(
+                  children: [
+                    FTile(
+                      title: Text(
+                        AppLocalizations.of(sheetContext).passwordCreated,
+                      ),
+                      subtitle: Text(
+                        loginWith.isEmpty
+                            ? next
+                            : AppLocalizations.of(sheetContext)
+                                  .passwordCreatedBody(loginWith),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                    FTile(
+                      title: const Text(''),
+                      suffix: FButton(
+                        onPress: () async {
+                          Navigator.of(sheetContext).pop();
+                          await ref.read(authStatusProvider.notifier).logout();
+                          if (context.mounted) context.go('/login');
+                        },
+                        child: Text(
+                          AppLocalizations.of(sheetContext).passwordRelogin,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -142,9 +145,7 @@ class SetPasswordPage extends HookConsumerWidget {
                 if (username != null && username.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
-                    child: Text(
-                      l10n.passwordCreateHint(username),
-                    ),
+                    child: Text(l10n.passwordCreateHint(username)),
                   ),
                 if (providers.length > 1) ...[
                   FTileGroup(
@@ -185,7 +186,9 @@ class SetPasswordPage extends HookConsumerWidget {
                   onPress: canSubmit ? submit : null,
                   prefix: state.isSubmitting ? const FCircularProgress() : null,
                   child: Text(
-                    state.isSubmitting ? l10n.authSubmitting : l10n.passwordSave,
+                    state.isSubmitting
+                        ? l10n.authSubmitting
+                        : l10n.passwordSave,
                   ),
                 ),
               ],

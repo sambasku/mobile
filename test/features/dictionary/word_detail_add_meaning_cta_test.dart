@@ -316,7 +316,7 @@ void main() {
     await tester.tap(find.text('Terverifikasi'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(
-      find.text('Makna ini sudah diperiksa dan dinyatakan sesuai.'),
+      find.text('Makna ini sudah disetujui.'),
       findsOneWidget,
     );
     await tester.pumpAndSettle(const Duration(seconds: 1));

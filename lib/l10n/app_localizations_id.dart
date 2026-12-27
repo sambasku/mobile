@@ -1397,11 +1397,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aboutVerifiersSectionBody =>
-      'Memeriksa usulan warga supaya konten tetap akurat dan layak tayang.';
+      'Memberi persetujuan pada usulan warga supaya konten yang tayang tetap akurat.';
 
   @override
   String get aboutContributorsSectionBody =>
-      'Mengusulkan kata, perbaikan, dan rekaman suara. Entri tayang setelah diverifikasi.';
+      'Mengusulkan kata, perbaikan, dan rekaman suara. Usulan tayang setelah disetujui.';
 
   @override
   String get aboutSupportTitle => 'Ingin ikut mendukung?';
@@ -1415,20 +1415,20 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aboutTogetherBody =>
-      'Platform ini dirawat orang-orang yang mengusulkan konten, memeriksa entri, dan merekam pelafalan.';
+      'Platform ini dirawat orang-orang yang mengusulkan konten, memberi persetujuan, dan merekam pelafalan.';
 
   @override
   String get aboutContributorsTitle => 'Warga';
 
   @override
   String get aboutContributorsBody =>
-      'Mengusulkan kata, perbaikan, dan merekam cara mengucapkan supaya bisa didengar. Entri tayang setelah verifikasi.';
+      'Mengusulkan kata, perbaikan, dan merekam cara mengucapkan supaya bisa didengar. Usulan tayang setelah disetujui.';
 
   @override
   String get aboutVerifiersTitle => 'Verifikator';
 
   @override
-  String get aboutVerifiersBody => 'Memeriksa usulan sebelum tayang.';
+  String get aboutVerifiersBody => 'Memberi persetujuan pada usulan warga.';
 
   @override
   String get aboutSponsorsSectionTitle => 'Sponsor & Mitra';
@@ -1810,7 +1810,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get notificationTypeMeaningAutoVerified => 'Makna terverifikasi warga';
 
   @override
-  String get notificationTypeMeaningNeedsReview => 'Makna perlu ditinjau';
+  String get notificationTypeMeaningNeedsReview => 'Makna menunggu persetujuan';
 
   @override
   String get activityVoteDeckSuggestWord => 'Usul kata baru';
@@ -1955,10 +1955,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get commentRemoveSticker => 'Lepas stiker';
 
   @override
-  String get commentPhotoPending => 'Foto menunggu pengecekan';
+  String get commentPhotoPending => 'Foto menunggu persetujuan';
 
   @override
-  String get commentPhotoCheckedNote => 'Foto sedang dicek tim kami';
+  String get commentPhotoCheckedNote => 'Foto menunggu persetujuan.';
 
   @override
   String get commentPhotoUploadFailed => 'Gagal mengunggah foto';
@@ -2579,7 +2579,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get suggestEntryTileContributorSubtitle =>
-      'Perbaikan kata yang sudah tayang menunggu persetujuan admin';
+      'Perbaikan kata yang sudah tayang menunggu persetujuan.';
 
   @override
   String get suggestPreSubmitVerifierCta => 'Simpan perubahan';
@@ -2608,7 +2608,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String suggestSuccessPublishedPending(String label) {
-    return 'Perubahan sudah tayang di \"$label\". Statusnya tetap menunggu pengecekan.';
+    return 'Perubahan sudah tayang di \"$label\". Masih menunggu persetujuan.';
   }
 
   @override
@@ -2633,7 +2633,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get suggestExampleQueuedToast =>
-      'Contoh kalimat masuk antrean pengecekan.';
+      'Contoh kalimat masuk antrean persetujuan.';
 
   @override
   String get suggestSubmitFailed =>
@@ -2713,11 +2713,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get suggestAfterSubmitPublishedFirst =>
-      'Langsung tayang, lalu dicek admin.';
+      'Langsung tayang. Persetujuan menyusul.';
 
   @override
   String get suggestAfterSubmitQueued =>
-      'Admin meninjau dulu. Isi yang tayang belum berubah.';
+      'Usulan akan tayang setelah disetujui. Isi yang sedang tayang belum berubah.';
 
   @override
   String suggestEditingLemmaSemantics(String lemma) {
@@ -5045,11 +5045,11 @@ class AppLocalizationsId extends AppLocalizations {
       'Cukup untuk lemma atau contoh kalimat. Format suara AAC/m4a - tanpa video.';
 
   @override
-  String get dictMicFactReviewTitle => 'Ditinjau sebelum tayang';
+  String get dictMicFactReviewTitle => 'Tayang setelah disetujui';
 
   @override
   String get dictMicFactReviewBody =>
-      'Rekaman dikirim ke server SambasKu dan masuk antrean review. Nama penutur opsional - boleh kirim tanpa nama.';
+      'Rekaman dikirim ke SambasKu dan menunggu persetujuan. Nama penutur opsional - boleh kirim tanpa nama.';
 
   @override
   String get dictMicFactOnlyRecordTitle => 'Hanya saat kamu merekam';
@@ -5096,17 +5096,17 @@ class AppLocalizationsId extends AppLocalizations {
   String get dictWordNotFound => 'Kata tidak ditemukan';
 
   @override
-  String get dictPendingCheck => 'Menunggu pengecekan';
+  String get dictPendingCheck => 'Menunggu persetujuan';
 
   @override
   String get dictUnverifiedWarning =>
-      'Kata ini belum dicek tim SambasKu, jadi makna atau terjemahannya bisa saja kurang pas';
+      'Kata ini belum disetujui, jadi makna atau terjemahannya bisa saja kurang pas';
 
   @override
   String get dictReview => 'Tinjau';
 
   @override
-  String get dictImageUnderReview => 'Gambar sedang dalam peninjauan.';
+  String get dictImageUnderReview => 'Gambar menunggu persetujuan.';
 
   @override
   String get dictLoginToReportPhoto => 'Masuk dulu untuk melaporkan foto';
@@ -5128,7 +5128,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get dictMeaningVerified => 'Makna terverifikasi';
 
   @override
-  String get dictMeaningPendingCheck => 'Makna menunggu pengecekan';
+  String get dictMeaningPendingCheck => 'Makna menunggu persetujuan';
 
   @override
   String dictPronunciationLine(String notation, String value) {
@@ -5148,7 +5148,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get dictRelatedMeanings => 'Makna terkait';
 
   @override
-  String get dictImagePendingReview => 'Gambar menunggu tinjauan';
+  String get dictImagePendingReview => 'Gambar menunggu persetujuan';
 
   @override
   String get dictViolenceImage =>
@@ -5524,7 +5524,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get hotTopicsTabEmptyProposedBody =>
-      'Belum ada usulan kata yang menunggu peninjauan.';
+      'Belum ada usulan kata yang menunggu persetujuan.';
 
   @override
   String get hotTopicsTabEmptyNearBody =>
@@ -5545,7 +5545,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Belum ada kata terpopuler dalam 2 hari terakhir.';
 
   @override
-  String get hotTopicsTabProposedBlurb => 'Usulan kata menunggu peninjauan';
+  String get hotTopicsTabProposedBlurb => 'Usulan kata menunggu persetujuan';
 
   @override
   String get hotTopicsTabSearchedBlurb => 'Dicari warga dan belum ada di kamus';
@@ -5837,7 +5837,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get dictRecTooMany => 'Terlalu banyak, coba lagi nanti';
 
   @override
-  String get dictRecThanks => 'Terima kasih, rekaman menunggu pengecekan';
+  String get dictRecThanks => 'Terima kasih, rekaman menunggu persetujuan';
 
   @override
   String get dictRecDialectOptional => 'Dialek (opsional)';
@@ -6506,7 +6506,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get feedActorFallback => 'Warga';
 
   @override
-  String get feedPendingToast => 'Kata ini masih menunggu tinjauan verifikator';
+  String get feedPendingToast => 'Kata ini masih menunggu persetujuan.';
 
   @override
   String get feedLoadFailed => 'Gagal memuat aktivitas.';
@@ -7040,7 +7040,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get notificationEmptyBody =>
-      'Status usulan yang sudah direview akan muncul di sini.';
+      'Status usulan yang sudah diputuskan akan muncul di sini.';
 
   @override
   String get notificationMarking => 'Menandai...';
@@ -7100,7 +7100,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Usul kata baru atau perubahan akan muncul di sini.';
 
   @override
-  String get myContributionPending => 'Menunggu pengecekan';
+  String get myContributionPending => 'Menunggu persetujuan';
 
   @override
   String get myContributionNotFound => 'Usulan tidak ditemukan';
@@ -7118,7 +7118,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get myContributionSubmitted => 'Dikirim';
 
   @override
-  String get myContributionReviewed => 'Ditinjau';
+  String get myContributionReviewed => 'Sudah diputuskan';
 
   @override
   String get myContributionAction => 'Aksi';
@@ -7137,7 +7137,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get myContributionsSkeletonMeta =>
-      'Usul kata baru · Menunggu pengecekan · 21 Sep 2026 00:00';
+      'Usul kata baru · Menunggu persetujuan · 21 Sep 2026 00:00';
 
   @override
   String get myVotesTitle => 'Vote';
@@ -7937,7 +7937,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get usahaProposalsEmptyHint =>
-      'Status usulan yang sudah ditinjau akan muncul di sini.';
+      'Status usulan yang sudah diputuskan akan muncul di sini.';
 
   @override
   String get usahaSayaTitle => 'Usaha saya';
@@ -7986,14 +7986,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get usahaCatalogEmpty => 'Katalog masih kosong';
 
   @override
-  String get usahaChangeSent => 'Pengajuan terkirim';
+  String get usahaChangeSent => 'Usulan terkirim';
 
   @override
   String get usahaChangeSentBody =>
-      'Admin akan meninjau dulu. Statusnya muncul di Usulan saya.';
+      'Perubahan tayang setelah usulan disetujui. Statusnya muncul di Usulan saya.';
 
   @override
-  String get usahaChangeFailed => 'Gagal mengajukan';
+  String get usahaChangeFailed => 'Gagal mengirim usulan';
 
   @override
   String get usahaItemName => 'Nama item';
@@ -8054,7 +8054,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get culinaryProposalsEmptyHint =>
-      'Status usulan yang sudah ditinjau akan muncul di sini.';
+      'Status usulan yang sudah diputuskan akan muncul di sini.';
 
   @override
   String get culinaryProposalsEmptyCta => 'Usul kuliner baru';
@@ -8064,7 +8064,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get culinaryProposalsCancelBody =>
-      'Usulan yang dibatalkan tidak dikirim ke peninjau.';
+      'Usulan yang dibatalkan tidak masuk antrean persetujuan.';
 
   @override
   String get culinaryProposalsCancelFailed => 'Gagal membatalkan';
@@ -8298,7 +8298,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get layananProposalsEmpty => 'Kamu belum punya usulan';
 
   @override
-  String get layananStatusPending => 'Menunggu tinjauan';
+  String get layananStatusPending => 'Menunggu persetujuan';
 
   @override
   String get layananStatusRevision => 'Perlu perbaikan';
@@ -8415,7 +8415,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get karyaContributePickSubtitle =>
-      'Pilih musik, film, atau buku. Tahun dan kaitan Sambas dilengkapi saat tinjauan.';
+      'Pilih musik, film, atau buku. Tahun dan kaitan Sambas diisi di form.';
 
   @override
   String get karyaFormUploadCoverMusic => 'Tambah cover';
@@ -8437,7 +8437,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get karyaCoverPageHint =>
-      'Pilih gambar, lalu kirim. Tim kami cek dulu sebelum tayang.';
+      'Pilih gambar, lalu kirim. Usulan sampul tayang setelah disetujui.';
 
   @override
   String get karyaCoverSubmitNeedImage => 'Pilih cover atau poster dulu ya';
@@ -8588,7 +8588,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get karyaProposalKindExcerpt => 'Usulan cuplikan';
 
   @override
-  String get karyaStatusPending => 'Menunggu tinjauan';
+  String get karyaStatusPending => 'Menunggu persetujuan';
 
   @override
   String get karyaStatusRevision => 'Perlu perbaikan';
@@ -9812,7 +9812,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get encyclopediaContributeIntro =>
-      'Bantu melengkapi khazanah Sambas dengan menulis artikel atau mengusulkan perbaikan.';
+      'Bantu melengkapi khazanah Sambas dengan menulis artikel atau mengusulkan perbaikan. Usulan akan tayang setelah disetujui.';
 
   @override
   String get encyclopediaFieldTitle => 'Judul artikel';
@@ -9872,11 +9872,11 @@ class AppLocalizationsId extends AppLocalizations {
       'Jelaskan apa yang kamu ubah...';
 
   @override
-  String get encyclopediaSubmitSuccessTitle => 'Usulan Terkirim!';
+  String get encyclopediaSubmitSuccessTitle => 'Usulan terkirim';
 
   @override
   String get encyclopediaSubmitSuccessBody =>
-      'Terima kasih atas kontribusi kamu. Usulan akan ditinjau oleh tim kurator.';
+      'Terima kasih. Usulanmu akan tayang setelah disetujui.';
 
   @override
   String get encyclopediaMyContributionsTitle => 'Riwayat Usulan Ensiklopedia';
@@ -9886,7 +9886,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Kamu belum pernah mengirim usulan artikel ensiklopedia.';
 
   @override
-  String get encyclopediaStatusPending => 'Menunggu Review';
+  String get encyclopediaStatusPending => 'Menunggu persetujuan';
 
   @override
   String get encyclopediaStatusApproved => 'Disetujui';
@@ -12446,7 +12446,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get culinaryOperationalSentBody =>
-      'Status baru akan tayang setelah admin setujui.';
+      'Status baru tayang setelah usulan disetujui.';
 
   @override
   String get culinaryProposalFailed => 'Usulan gagal';
@@ -12516,7 +12516,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get exploreEditSentBody =>
-      'Admin akan meninjau dulu. Perubahan tayang setelah disetujui.';
+      'Perubahan tayang setelah usulan disetujui.';
 
   @override
   String get exploreEditFailed => 'Usulan gagal';
@@ -12819,7 +12819,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get placeProposalsCancelBody =>
-      'Usulan yang dibatalkan tidak dikirim ke peninjau.';
+      'Usulan yang dibatalkan tidak masuk antrean persetujuan.';
 
   @override
   String get placeProposalsCancelAction => 'Batalkan';
@@ -12839,7 +12839,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get placeProposalsEmptyBody =>
-      'Status usulan yang sudah direview akan muncul di sini.';
+      'Status usulan yang sudah diputuskan akan muncul di sini.';
 
   @override
   String get placeProposalsKindNew => 'Tempat baru';
@@ -12878,7 +12878,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get culinaryFormLinkIntro =>
-      'Pilih kuliner dan usaha yang menjualnya. Tim kami cek dulu sebelum tayang.';
+      'Pilih kuliner dan usaha yang menjualnya. Usulan akan tayang setelah disetujui.';
 
   @override
   String get culinaryFormFieldCuisine => 'Kuliner';
@@ -12950,7 +12950,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String contributeFormIntro(String fields) {
-    return 'Cukup isi $fields. Yang lain boleh dikosongkan. Tim kami cek dulu sebelum tayang.';
+    return 'Cukup isi $fields. Yang lain boleh dikosongkan. Usulan akan tayang setelah disetujui.';
   }
 
   @override
@@ -12986,7 +12986,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get contributeFormEditIntro =>
-      'Ubah yang perlu saja. Tim kami cek dulu sebelum perubahannya tayang.';
+      'Ubah yang perlu saja. Perubahan tayang setelah usulan disetujui.';
 
   @override
   String get contributeFormSubmit => 'Kirim usulan';
@@ -13002,7 +13002,8 @@ class AppLocalizationsId extends AppLocalizations {
       'Belum ada yang diubah. Ubah minimal satu isian dulu ya.';
 
   @override
-  String get contributeFormSent => 'Usulan terkirim. Tim kami cek dulu ya.';
+  String get contributeFormSent =>
+      'Usulan terkirim. Usulanmu akan tayang setelah disetujui.';
 
   @override
   String get contributeFormFailed => 'Usulan belum terkirim';
@@ -13589,11 +13590,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get contributeBulkSentPending =>
-      'Yuk, tambah kata Sambas yang kamu tahu. Nanti warga ikut memeriksanya.';
+      'Yuk, tambah kata Sambas yang kamu tahu. Usulan akan tayang setelah disetujui.';
 
   @override
   String get contributeBulkSentGuest =>
-      'Kamu menambah kata sebagai Anonim. Nanti warga ikut memeriksanya.';
+      'Kamu menambah kata sebagai Anonim. Usulan akan tayang setelah disetujui.';
 
   @override
   String contributeBulkMaxRowsHint(int max) {
@@ -13950,8 +13951,7 @@ class AppLocalizationsId extends AppLocalizations {
       'Diskusi terkirim; rekaman gagal dilampirkan';
 
   @override
-  String get discussionSentPending =>
-      'Permintaan terkirim, menunggu pengecekan';
+  String get discussionSentPending => 'Usulan terkirim. Menunggu persetujuan.';
 
   @override
   String get discussionSentPublished => 'Diskusi tayang';
@@ -14427,7 +14427,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get eventProposalCancelBody =>
-      'Usulan yang dibatalkan tidak dikirim ke peninjau.';
+      'Usulan yang dibatalkan tidak masuk antrean persetujuan.';
 
   @override
   String get eventProposalCancelCta => 'Batalkan';
@@ -14452,7 +14452,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get eventProposalsEmptyHint =>
-      'Status usulan yang sudah direview akan muncul di sini.';
+      'Status usulan yang sudah diputuskan akan muncul di sini.';
 
   @override
   String get eventProposalsLoadFailedShort => 'Gagal memuat usulan';
@@ -15183,7 +15183,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get eventProposalCancelConfirmDesc =>
-      'Usulan yang dibatalkan tidak dikirim ke peninjau.';
+      'Usulan yang dibatalkan tidak masuk antrean persetujuan.';
 
   @override
   String get eventProposalCancelAction => 'Batalkan';
@@ -15196,7 +15196,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get eventProposalEmptyReviewedHint =>
-      'Status usulan yang sudah direview akan muncul di sini.';
+      'Status usulan yang sudah diputuskan akan muncul di sini.';
 
   @override
   String get eventProposalLoadFailedTitle => 'Gagal memuat usulan';
@@ -15448,18 +15448,18 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get verifierApplicationContributionHint =>
-      'Pengajuan butuh minimal 5 pengajuan yang sudah dikirim (disetujui atau ditolak sama saja).';
+      'Butuh minimal 5 usulan yang sudah dikirim (disetujui atau ditolak sama saja).';
 
   @override
   String get verifierApplicationSubmissionsTooLow =>
-      'Kamu perlu minimal 5 pengajuan yang sudah dikirim sebelum mengajukan verifikator.';
+      'Kamu perlu minimal 5 usulan yang sudah dikirim sebelum mendaftar jadi verifikator.';
 
   @override
   String get verifierApplicationRequirementTitle => 'Syarat mengajukan';
 
   @override
   String get verifierApplicationRequirementBody =>
-      'Minimal 5 pengajuan yang sudah dikirim (usul kata/kontribusi). Disetujui atau ditolak sama saja. Setelah itu isi formulir; admin yang memutuskan.';
+      'Minimal 5 usulan yang sudah dikirim (usul kata/kontribusi). Disetujui atau ditolak sama saja. Setelah itu isi formulir; admin yang memutuskan.';
 
   @override
   String get verifierApplicationBenefitTitle => 'Manfaat jadi verifikator';
@@ -15852,7 +15852,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get wordTypeUngkapan => 'Ungkapan';
 
   @override
-  String get wordImagePendingReview => 'Menunggu tinjauan';
+  String get wordImagePendingReview => 'Menunggu persetujuan';
 
   @override
   String get wordImageCensoredHint =>
@@ -15935,7 +15935,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get pendingCheckTitle => 'Menunggu pengecekan';
+  String get pendingCheckTitle => 'Menunggu persetujuan';
 
   @override
   String get adminAnalyticsSkeletonKata => 'kata';
@@ -15969,11 +15969,11 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get pendingCheckWordBody =>
-      'Kata ini belum diperiksa tim Sambasku. Makna atau terjemahannya bisa saja kurang tepat.';
+      'Kata ini belum disetujui. Makna atau terjemahannya bisa saja kurang tepat.';
 
   @override
   String get pendingCheckAudioBody =>
-      'Audio ini belum diperiksa tim Sambasku. Pelafalannya bisa saja kurang tepat.';
+      'Audio ini belum disetujui. Pelafalannya bisa saja kurang tepat.';
 
   @override
   String get cropPhotoTitle => 'Potong foto';
@@ -16282,7 +16282,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get discussionEditQueued =>
-      'Suntingan dikirim - menunggu tinjauan lagi';
+      'Suntingan terkirim. Menunggu persetujuan lagi.';
 
   @override
   String get discussionEditPublished =>
@@ -16881,7 +16881,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get jinyeLemmaRejectCorrection => 'Tolak koreksi';
 
   @override
-  String get jinyeLemmaPendingCorrection => 'Koreksi menunggu tinjauan';
+  String get jinyeLemmaPendingCorrection => 'Koreksi menunggu persetujuan';
 
   @override
   String get jinyeLemmaCorrectionSuccess => 'Usulan koreksi terkirim';
@@ -16933,7 +16933,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get jinyePromoteSuccess => 'Usulan contoh terkirim';
 
   @override
-  String get jinyePromoteFailed => 'Gagal mengajukan jadi contoh';
+  String get jinyePromoteFailed => 'Gagal mengusulkan jadi contoh';
 
   @override
   String get jinyePromoteImageAction => 'Jadikan foto lemma';
@@ -16952,7 +16952,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get jinyePromoteImageDone => 'Foto sudah jadi foto lemma';
 
   @override
-  String get jinyePromoteImageFailed => 'Gagal mengajukan jadi foto lemma';
+  String get jinyePromoteImageFailed => 'Gagal mengusulkan jadi foto lemma';
 
   @override
   String get jinyePromoteImageSourceLabel => 'Foto dari Jinye';
@@ -16999,7 +16999,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get jinyeTranslateReviewBodyLabel => 'Terjemahan';
 
   @override
-  String get jinyeTranslatePendingSection => 'Menunggu tinjauan';
+  String get jinyeTranslatePendingSection => 'Menunggu persetujuan';
 
   @override
   String get jinyeTranslateApproveAction => 'Terima';
@@ -17968,7 +17968,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get communityProposalsEmptyHint =>
-      'Usulan yang kamu kirim akan tampil di sini setelah ditinjau.';
+      'Usulan yang kamu kirim akan tampil di sini.';
 
   @override
   String get communityProposalsEmptyCta => 'Usulkan komunitas';
@@ -18034,7 +18034,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get communityProposalCancelBody =>
-      'Usulan yang dibatalkan tidak akan masuk antrean tinjauan tim.';
+      'Usulan yang dibatalkan tidak masuk antrean persetujuan.';
 
   @override
   String get communityProposalCancelAction => 'Batalkan';
@@ -19016,7 +19016,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get tuturAdatPhraseSubmitSuccess =>
-      'Usulan terkirim. Menunggu tinjauan.';
+      'Usulan terkirim. Usulanmu akan tayang setelah disetujui.';
 
   @override
   String get tuturAdatPhraseSubmitFailed =>
@@ -19581,8 +19581,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get dictMeaningEmptyCta => 'Belum ada arti. Bantu lengkapi';
 
   @override
-  String get dictMeaningVerifiedBody =>
-      'Makna ini sudah diperiksa dan dinyatakan sesuai.';
+  String get dictMeaningVerifiedBody => 'Makna ini sudah disetujui.';
 
   @override
   String get dictNotesSection => 'Catatan';
@@ -20988,11 +20987,11 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get aboutVerifiersSectionBody =>
-      'Memeriksa usulan warga supaya konten tetap akurat dan layak tayang.';
+      'Memberi persetujuan pada usulan warga supaya konten yang tayang tetap akurat.';
 
   @override
   String get aboutContributorsSectionBody =>
-      'Mengusulkan kata, perbaikan, dan rekaman suara. Entri tayang setelah diverifikasi.';
+      'Mengusulkan kata, perbaikan, dan rekaman suara. Usulan tayang setelah disetujui.';
 
   @override
   String get aboutSupportTitle => 'Ingin ikut mendukung?';
@@ -21006,20 +21005,20 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get aboutTogetherBody =>
-      'Platform ini dirawat orang-orang yang mengusulkan konten, memeriksa entri, dan merekam pelafalan.';
+      'Platform ini dirawat orang-orang yang mengusulkan konten, memberi persetujuan, dan merekam pelafalan.';
 
   @override
   String get aboutContributorsTitle => 'Warga';
 
   @override
   String get aboutContributorsBody =>
-      'Mengusulkan kata, perbaikan, dan merekam cara mengucapkan supaya bisa didengar. Entri tayang setelah verifikasi.';
+      'Mengusulkan kata, perbaikan, dan merekam cara mengucapkan supaya bisa didengar. Usulan tayang setelah disetujui.';
 
   @override
   String get aboutVerifiersTitle => 'Verifikator';
 
   @override
-  String get aboutVerifiersBody => 'Memeriksa usulan sebelum tayang.';
+  String get aboutVerifiersBody => 'Memberi persetujuan pada usulan warga.';
 
   @override
   String get aboutSponsorsSectionTitle => 'Sponsor & Mitra';
@@ -21401,7 +21400,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get notificationTypeMeaningAutoVerified => 'Makna terverifikasi warga';
 
   @override
-  String get notificationTypeMeaningNeedsReview => 'Makna perlu ditinjau';
+  String get notificationTypeMeaningNeedsReview => 'Makna menunggu persetujuan';
 
   @override
   String get activityVoteDeckSuggestWord => 'Usul kata baru';
@@ -21546,10 +21545,10 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get commentRemoveSticker => 'Lepas stiker';
 
   @override
-  String get commentPhotoPending => 'Foto menunggu pengecekan';
+  String get commentPhotoPending => 'Foto menunggu persetujuan';
 
   @override
-  String get commentPhotoCheckedNote => 'Foto sedang dicek tim kami';
+  String get commentPhotoCheckedNote => 'Foto menunggu persetujuan.';
 
   @override
   String get commentPhotoUploadFailed => 'Gagal mengunggah foto';
@@ -22170,7 +22169,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get suggestEntryTileContributorSubtitle =>
-      'Perbaikan kata yang sudah tayang menunggu persetujuan admin';
+      'Perbaikan kata yang sudah tayang menunggu persetujuan.';
 
   @override
   String get suggestPreSubmitVerifierCta => 'Simpan perubahan';
@@ -22199,7 +22198,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String suggestSuccessPublishedPending(String label) {
-    return 'Perubahan sudah tayang di \"$label\". Statusnya tetap menunggu pengecekan.';
+    return 'Perubahan sudah tayang di \"$label\". Masih menunggu persetujuan.';
   }
 
   @override
@@ -22224,7 +22223,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get suggestExampleQueuedToast =>
-      'Contoh kalimat masuk antrean pengecekan.';
+      'Contoh kalimat masuk antrean persetujuan.';
 
   @override
   String get suggestSubmitFailed =>
@@ -22304,11 +22303,11 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get suggestAfterSubmitPublishedFirst =>
-      'Langsung tayang, lalu dicek admin.';
+      'Langsung tayang. Persetujuan menyusul.';
 
   @override
   String get suggestAfterSubmitQueued =>
-      'Admin meninjau dulu. Isi yang tayang belum berubah.';
+      'Usulan akan tayang setelah disetujui. Isi yang sedang tayang belum berubah.';
 
   @override
   String suggestEditingLemmaSemantics(String lemma) {
@@ -24636,11 +24635,11 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Cukup untuk lemma atau contoh kalimat. Format suara AAC/m4a - tanpa video.';
 
   @override
-  String get dictMicFactReviewTitle => 'Ditinjau sebelum tayang';
+  String get dictMicFactReviewTitle => 'Tayang setelah disetujui';
 
   @override
   String get dictMicFactReviewBody =>
-      'Rekaman dikirim ke server SambasKu dan masuk antrean review. Nama penutur opsional - boleh kirim tanpa nama.';
+      'Rekaman dikirim ke SambasKu dan menunggu persetujuan. Nama penutur opsional - boleh kirim tanpa nama.';
 
   @override
   String get dictMicFactOnlyRecordTitle => 'Hanya saat kamu merekam';
@@ -24687,17 +24686,17 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get dictWordNotFound => 'Kata tidak ditemukan';
 
   @override
-  String get dictPendingCheck => 'Menunggu pengecekan';
+  String get dictPendingCheck => 'Menunggu persetujuan';
 
   @override
   String get dictUnverifiedWarning =>
-      'Kata ini belum dicek tim SambasKu, jadi makna atau terjemahannya bisa saja kurang pas';
+      'Kata ini belum disetujui, jadi makna atau terjemahannya bisa saja kurang pas';
 
   @override
   String get dictReview => 'Tinjau';
 
   @override
-  String get dictImageUnderReview => 'Gambar sedang dalam peninjauan.';
+  String get dictImageUnderReview => 'Gambar menunggu persetujuan.';
 
   @override
   String get dictLoginToReportPhoto => 'Masuk dulu untuk melaporkan foto';
@@ -24719,7 +24718,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get dictMeaningVerified => 'Makna terverifikasi';
 
   @override
-  String get dictMeaningPendingCheck => 'Makna menunggu pengecekan';
+  String get dictMeaningPendingCheck => 'Makna menunggu persetujuan';
 
   @override
   String dictPronunciationLine(String notation, String value) {
@@ -24739,7 +24738,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get dictRelatedMeanings => 'Makna terkait';
 
   @override
-  String get dictImagePendingReview => 'Gambar menunggu tinjauan';
+  String get dictImagePendingReview => 'Gambar menunggu persetujuan';
 
   @override
   String get dictViolenceImage =>
@@ -25115,7 +25114,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get hotTopicsTabEmptyProposedBody =>
-      'Belum ada usulan kata yang menunggu peninjauan.';
+      'Belum ada usulan kata yang menunggu persetujuan.';
 
   @override
   String get hotTopicsTabEmptyNearBody =>
@@ -25136,7 +25135,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Belum ada kata terpopuler dalam 2 hari terakhir.';
 
   @override
-  String get hotTopicsTabProposedBlurb => 'Usulan kata menunggu peninjauan';
+  String get hotTopicsTabProposedBlurb => 'Usulan kata menunggu persetujuan';
 
   @override
   String get hotTopicsTabSearchedBlurb => 'Dicari warga dan belum ada di kamus';
@@ -25344,7 +25343,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get dictRecTooMany => 'Terlalu banyak, coba lagi nanti';
 
   @override
-  String get dictRecThanks => 'Terima kasih, rekaman menunggu pengecekan';
+  String get dictRecThanks => 'Terima kasih, rekaman menunggu persetujuan';
 
   @override
   String get dictRecDialectOptional => 'Dialek (opsional)';
@@ -26013,7 +26012,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get feedActorFallback => 'Warga';
 
   @override
-  String get feedPendingToast => 'Kata ini masih menunggu tinjauan verifikator';
+  String get feedPendingToast => 'Kata ini masih menunggu persetujuan.';
 
   @override
   String get feedLoadFailed => 'Gagal memuat aktivitas.';
@@ -26547,7 +26546,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get notificationEmptyBody =>
-      'Status usulan yang sudah direview akan muncul di sini.';
+      'Status usulan yang sudah diputuskan akan muncul di sini.';
 
   @override
   String get notificationMarking => 'Menandai...';
@@ -26607,7 +26606,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Usul kata baru atau perubahan akan muncul di sini.';
 
   @override
-  String get myContributionPending => 'Menunggu pengecekan';
+  String get myContributionPending => 'Menunggu persetujuan';
 
   @override
   String get myContributionNotFound => 'Usulan tidak ditemukan';
@@ -26625,7 +26624,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get myContributionSubmitted => 'Dikirim';
 
   @override
-  String get myContributionReviewed => 'Ditinjau';
+  String get myContributionReviewed => 'Sudah diputuskan';
 
   @override
   String get myContributionAction => 'Aksi';
@@ -26644,7 +26643,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get myContributionsSkeletonMeta =>
-      'Usul kata baru · Menunggu pengecekan · 21 Sep 2026 00:00';
+      'Usul kata baru · Menunggu persetujuan · 21 Sep 2026 00:00';
 
   @override
   String get myVotesTitle => 'Vote';
@@ -27444,7 +27443,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get usahaProposalsEmptyHint =>
-      'Status usulan yang sudah ditinjau akan muncul di sini.';
+      'Status usulan yang sudah diputuskan akan muncul di sini.';
 
   @override
   String get usahaSayaTitle => 'Usaha saya';
@@ -27493,14 +27492,14 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get usahaCatalogEmpty => 'Katalog masih kosong';
 
   @override
-  String get usahaChangeSent => 'Pengajuan terkirim';
+  String get usahaChangeSent => 'Usulan terkirim';
 
   @override
   String get usahaChangeSentBody =>
-      'Admin akan meninjau dulu. Statusnya muncul di Usulan saya.';
+      'Perubahan tayang setelah usulan disetujui. Statusnya muncul di Usulan saya.';
 
   @override
-  String get usahaChangeFailed => 'Gagal mengajukan';
+  String get usahaChangeFailed => 'Gagal mengirim usulan';
 
   @override
   String get usahaItemName => 'Nama item';
@@ -27561,7 +27560,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get culinaryProposalsEmptyHint =>
-      'Status usulan yang sudah ditinjau akan muncul di sini.';
+      'Status usulan yang sudah diputuskan akan muncul di sini.';
 
   @override
   String get culinaryProposalsEmptyCta => 'Usul kuliner baru';
@@ -27571,7 +27570,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get culinaryProposalsCancelBody =>
-      'Usulan yang dibatalkan tidak dikirim ke peninjau.';
+      'Usulan yang dibatalkan tidak masuk antrean persetujuan.';
 
   @override
   String get culinaryProposalsCancelFailed => 'Gagal membatalkan';
@@ -27805,7 +27804,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get layananProposalsEmpty => 'Kamu belum punya usulan';
 
   @override
-  String get layananStatusPending => 'Menunggu tinjauan';
+  String get layananStatusPending => 'Menunggu persetujuan';
 
   @override
   String get layananStatusRevision => 'Perlu perbaikan';
@@ -27922,7 +27921,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get karyaContributePickSubtitle =>
-      'Pilih musik, film, atau buku. Tahun dan kaitan Sambas dilengkapi saat tinjauan.';
+      'Pilih musik, film, atau buku. Tahun dan kaitan Sambas diisi di form.';
 
   @override
   String get karyaFormUploadCoverMusic => 'Tambah cover';
@@ -27944,7 +27943,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get karyaCoverPageHint =>
-      'Pilih gambar, lalu kirim. Tim kami cek dulu sebelum tayang.';
+      'Pilih gambar, lalu kirim. Usulan sampul tayang setelah disetujui.';
 
   @override
   String get karyaCoverSubmitNeedImage => 'Pilih cover atau poster dulu ya';
@@ -28095,7 +28094,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get karyaProposalKindExcerpt => 'Usulan cuplikan';
 
   @override
-  String get karyaStatusPending => 'Menunggu tinjauan';
+  String get karyaStatusPending => 'Menunggu persetujuan';
 
   @override
   String get karyaStatusRevision => 'Perlu perbaikan';
@@ -29319,7 +29318,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get encyclopediaContributeIntro =>
-      'Bantu melengkapi khazanah Sambas dengan menulis artikel atau mengusulkan perbaikan.';
+      'Bantu melengkapi khazanah Sambas dengan menulis artikel atau mengusulkan perbaikan. Usulan akan tayang setelah disetujui.';
 
   @override
   String get encyclopediaFieldTitle => 'Judul artikel';
@@ -29379,11 +29378,11 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Jelaskan apa yang kamu ubah...';
 
   @override
-  String get encyclopediaSubmitSuccessTitle => 'Usulan Terkirim!';
+  String get encyclopediaSubmitSuccessTitle => 'Usulan terkirim';
 
   @override
   String get encyclopediaSubmitSuccessBody =>
-      'Terima kasih atas kontribusi kamu. Usulan akan ditinjau oleh tim kurator.';
+      'Terima kasih. Usulanmu akan tayang setelah disetujui.';
 
   @override
   String get encyclopediaMyContributionsTitle => 'Riwayat Usulan Ensiklopedia';
@@ -29393,7 +29392,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Kamu belum pernah mengirim usulan artikel ensiklopedia.';
 
   @override
-  String get encyclopediaStatusPending => 'Menunggu Review';
+  String get encyclopediaStatusPending => 'Menunggu persetujuan';
 
   @override
   String get encyclopediaStatusApproved => 'Disetujui';
@@ -31953,7 +31952,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get culinaryOperationalSentBody =>
-      'Status baru akan tayang setelah admin setujui.';
+      'Status baru tayang setelah usulan disetujui.';
 
   @override
   String get culinaryProposalFailed => 'Usulan gagal';
@@ -32023,7 +32022,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get exploreEditSentBody =>
-      'Admin akan meninjau dulu. Perubahan tayang setelah disetujui.';
+      'Perubahan tayang setelah usulan disetujui.';
 
   @override
   String get exploreEditFailed => 'Usulan gagal';
@@ -32326,7 +32325,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get placeProposalsCancelBody =>
-      'Usulan yang dibatalkan tidak dikirim ke peninjau.';
+      'Usulan yang dibatalkan tidak masuk antrean persetujuan.';
 
   @override
   String get placeProposalsCancelAction => 'Batalkan';
@@ -32346,7 +32345,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get placeProposalsEmptyBody =>
-      'Status usulan yang sudah direview akan muncul di sini.';
+      'Status usulan yang sudah diputuskan akan muncul di sini.';
 
   @override
   String get placeProposalsKindNew => 'Tempat baru';
@@ -32385,7 +32384,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get culinaryFormLinkIntro =>
-      'Pilih kuliner dan usaha yang menjualnya. Tim kami cek dulu sebelum tayang.';
+      'Pilih kuliner dan usaha yang menjualnya. Usulan akan tayang setelah disetujui.';
 
   @override
   String get culinaryFormFieldCuisine => 'Kuliner';
@@ -32457,7 +32456,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String contributeFormIntro(String fields) {
-    return 'Cukup isi $fields. Yang lain boleh dikosongkan. Tim kami cek dulu sebelum tayang.';
+    return 'Cukup isi $fields. Yang lain boleh dikosongkan. Usulan akan tayang setelah disetujui.';
   }
 
   @override
@@ -32493,7 +32492,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get contributeFormEditIntro =>
-      'Ubah yang perlu saja. Tim kami cek dulu sebelum perubahannya tayang.';
+      'Ubah yang perlu saja. Perubahan tayang setelah usulan disetujui.';
 
   @override
   String get contributeFormSubmit => 'Kirim usulan';
@@ -32509,7 +32508,8 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Belum ada yang diubah. Ubah minimal satu isian dulu ya.';
 
   @override
-  String get contributeFormSent => 'Usulan terkirim. Tim kami cek dulu ya.';
+  String get contributeFormSent =>
+      'Usulan terkirim. Usulanmu akan tayang setelah disetujui.';
 
   @override
   String get contributeFormFailed => 'Usulan belum terkirim';
@@ -33096,11 +33096,11 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get contributeBulkSentPending =>
-      'Yuk, tambah kata Sambas yang kamu tahu. Nanti warga ikut memeriksanya.';
+      'Yuk, tambah kata Sambas yang kamu tahu. Usulan akan tayang setelah disetujui.';
 
   @override
   String get contributeBulkSentGuest =>
-      'Kamu menambah kata sebagai Anonim. Nanti warga ikut memeriksanya.';
+      'Kamu menambah kata sebagai Anonim. Usulan akan tayang setelah disetujui.';
 
   @override
   String contributeBulkMaxRowsHint(int max) {
@@ -33457,8 +33457,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
       'Diskusi terkirim; rekaman gagal dilampirkan';
 
   @override
-  String get discussionSentPending =>
-      'Permintaan terkirim, menunggu pengecekan';
+  String get discussionSentPending => 'Usulan terkirim. Menunggu persetujuan.';
 
   @override
   String get discussionSentPublished => 'Diskusi tayang';
@@ -33934,7 +33933,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get eventProposalCancelBody =>
-      'Usulan yang dibatalkan tidak dikirim ke peninjau.';
+      'Usulan yang dibatalkan tidak masuk antrean persetujuan.';
 
   @override
   String get eventProposalCancelCta => 'Batalkan';
@@ -33959,7 +33958,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get eventProposalsEmptyHint =>
-      'Status usulan yang sudah direview akan muncul di sini.';
+      'Status usulan yang sudah diputuskan akan muncul di sini.';
 
   @override
   String get eventProposalsLoadFailedShort => 'Gagal memuat usulan';
@@ -34690,7 +34689,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get eventProposalCancelConfirmDesc =>
-      'Usulan yang dibatalkan tidak dikirim ke peninjau.';
+      'Usulan yang dibatalkan tidak masuk antrean persetujuan.';
 
   @override
   String get eventProposalCancelAction => 'Batalkan';
@@ -34703,7 +34702,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get eventProposalEmptyReviewedHint =>
-      'Status usulan yang sudah direview akan muncul di sini.';
+      'Status usulan yang sudah diputuskan akan muncul di sini.';
 
   @override
   String get eventProposalLoadFailedTitle => 'Gagal memuat usulan';
@@ -34955,18 +34954,18 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get verifierApplicationContributionHint =>
-      'Pengajuan butuh minimal 5 pengajuan yang sudah dikirim (disetujui atau ditolak sama saja).';
+      'Butuh minimal 5 usulan yang sudah dikirim (disetujui atau ditolak sama saja).';
 
   @override
   String get verifierApplicationSubmissionsTooLow =>
-      'Kamu perlu minimal 5 pengajuan yang sudah dikirim sebelum mengajukan verifikator.';
+      'Kamu perlu minimal 5 usulan yang sudah dikirim sebelum mendaftar jadi verifikator.';
 
   @override
   String get verifierApplicationRequirementTitle => 'Syarat mengajukan';
 
   @override
   String get verifierApplicationRequirementBody =>
-      'Minimal 5 pengajuan yang sudah dikirim (usul kata/kontribusi). Disetujui atau ditolak sama saja. Setelah itu isi formulir; admin yang memutuskan.';
+      'Minimal 5 usulan yang sudah dikirim (usul kata/kontribusi). Disetujui atau ditolak sama saja. Setelah itu isi formulir; admin yang memutuskan.';
 
   @override
   String get verifierApplicationBenefitTitle => 'Manfaat jadi verifikator';
@@ -35359,7 +35358,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get wordTypeUngkapan => 'Ungkapan';
 
   @override
-  String get wordImagePendingReview => 'Menunggu tinjauan';
+  String get wordImagePendingReview => 'Menunggu persetujuan';
 
   @override
   String get wordImageCensoredHint =>
@@ -35442,7 +35441,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   }
 
   @override
-  String get pendingCheckTitle => 'Menunggu pengecekan';
+  String get pendingCheckTitle => 'Menunggu persetujuan';
 
   @override
   String get adminAnalyticsSkeletonKata => 'kata';
@@ -35476,11 +35475,11 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get pendingCheckWordBody =>
-      'Kata ini belum diperiksa tim Sambasku. Makna atau terjemahannya bisa saja kurang tepat.';
+      'Kata ini belum disetujui. Makna atau terjemahannya bisa saja kurang tepat.';
 
   @override
   String get pendingCheckAudioBody =>
-      'Audio ini belum diperiksa tim Sambasku. Pelafalannya bisa saja kurang tepat.';
+      'Audio ini belum disetujui. Pelafalannya bisa saja kurang tepat.';
 
   @override
   String get cropPhotoTitle => 'Potong foto';
@@ -35789,7 +35788,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get discussionEditQueued =>
-      'Suntingan dikirim - menunggu tinjauan lagi';
+      'Suntingan terkirim. Menunggu persetujuan lagi.';
 
   @override
   String get discussionEditPublished =>
@@ -36388,7 +36387,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get jinyeLemmaRejectCorrection => 'Tolak koreksi';
 
   @override
-  String get jinyeLemmaPendingCorrection => 'Koreksi menunggu tinjauan';
+  String get jinyeLemmaPendingCorrection => 'Koreksi menunggu persetujuan';
 
   @override
   String get jinyeLemmaCorrectionSuccess => 'Usulan koreksi terkirim';
@@ -36440,7 +36439,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get jinyePromoteSuccess => 'Usulan contoh terkirim';
 
   @override
-  String get jinyePromoteFailed => 'Gagal mengajukan jadi contoh';
+  String get jinyePromoteFailed => 'Gagal mengusulkan jadi contoh';
 
   @override
   String get jinyePromoteImageAction => 'Jadikan foto lemma';
@@ -36459,7 +36458,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get jinyePromoteImageDone => 'Foto sudah jadi foto lemma';
 
   @override
-  String get jinyePromoteImageFailed => 'Gagal mengajukan jadi foto lemma';
+  String get jinyePromoteImageFailed => 'Gagal mengusulkan jadi foto lemma';
 
   @override
   String get jinyePromoteImageSourceLabel => 'Foto dari Jinye';
@@ -36506,7 +36505,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get jinyeTranslateReviewBodyLabel => 'Terjemahan';
 
   @override
-  String get jinyeTranslatePendingSection => 'Menunggu tinjauan';
+  String get jinyeTranslatePendingSection => 'Menunggu persetujuan';
 
   @override
   String get jinyeTranslateApproveAction => 'Terima';
@@ -37475,7 +37474,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get communityProposalsEmptyHint =>
-      'Usulan yang kamu kirim akan tampil di sini setelah ditinjau.';
+      'Usulan yang kamu kirim akan tampil di sini.';
 
   @override
   String get communityProposalsEmptyCta => 'Usulkan komunitas';
@@ -37541,7 +37540,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get communityProposalCancelBody =>
-      'Usulan yang dibatalkan tidak akan masuk antrean tinjauan tim.';
+      'Usulan yang dibatalkan tidak masuk antrean persetujuan.';
 
   @override
   String get communityProposalCancelAction => 'Batalkan';
@@ -38523,7 +38522,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get tuturAdatPhraseSubmitSuccess =>
-      'Usulan terkirim. Menunggu tinjauan.';
+      'Usulan terkirim. Usulanmu akan tayang setelah disetujui.';
 
   @override
   String get tuturAdatPhraseSubmitFailed =>
@@ -39088,8 +39087,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   String get dictMeaningEmptyCta => 'Belum ada arti. Bantu lengkapi';
 
   @override
-  String get dictMeaningVerifiedBody =>
-      'Makna ini sudah diperiksa dan dinyatakan sesuai.';
+  String get dictMeaningVerifiedBody => 'Makna ini sudah disetujui.';
 
   @override
   String get dictNotesSection => 'Catatan';

@@ -111,120 +111,144 @@ class _RelationsSheetState extends ConsumerState<_RelationsSheet> {
     // sisanya scrollable agar aman di layar pendek/landscape.
     return Padding(
       padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
-      child: SizedBox(
-        height: height,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      AppLocalizations.of(context).reviewExtrasSynonymsAntonyms,
-                      style: theme.typography.body.lg
-                          .copyWith(fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                  FButton(
-                    size: FButtonSizeVariant.sm,
-                    onPress: () => Navigator.pop(context),
-                    child: Text(AppLocalizations.of(context).commonDone),
-                  ),
-                ],
-              ),
-              const Gap(12),
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        children: [
-                          for (final (type, label) in [
-                            ('synonym', AppLocalizations.of(context).reviewExtrasSynonyms),
-                            ('antonym', AppLocalizations.of(context).reviewExtrasAntonyms),
-                          ]) ...[
-                            Expanded(
-                              child: FButton(
-                                size: FButtonSizeVariant.sm,
-                                variant: _type == type
-                                    ? FButtonVariant.primary
-                                    : FButtonVariant.outline,
-                                onPress: () => setState(() => _type = type),
-                                child: Text(AppLocalizations.of(context).reviewExtrasTypeCount(label, _ofType(type).length)),
-                              ),
-                            ),
-                            if (type == 'synonym') const Gap(8),
-                          ],
-                        ],
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: height,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        AppLocalizations.of(context)
+                            .reviewExtrasSynonymsAntonyms,
+                        style: theme.typography.body.lg.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                      const Gap(12),
-                      if (selected.isEmpty)
-                        Text(
-                          _type == 'synonym'
-                              ? AppLocalizations.of(context).reviewExtrasNoSynonym
-                              : AppLocalizations.of(context).reviewExtrasNoAntonym,
-                          style: theme.typography.body.sm.copyWith(
-                            color: theme.colors.mutedForeground,
-                          ),
-                        )
-                      else
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
+                    ),
+                    FButton(
+                      size: FButtonSizeVariant.sm,
+                      onPress: () => Navigator.pop(context),
+                      child: Text(AppLocalizations.of(context).commonDone),
+                    ),
+                  ],
+                ),
+                const Gap(12),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
                           children: [
-                            for (final r in selected)
-                              GestureDetector(
-                                onTap: () => _toggle(r.wordId, r.lemma),
-                                child: FBadge(
-                                  variant: FBadgeVariant.secondary,
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(r.lemma),
-                                      const Gap(4),
-                                      Icon(
-                                        FLucideIcons.x,
-                                        size: 12,
-                                        semanticLabel: AppLocalizations.of(context).reviewExtrasRemoveRelation(r.lemma),
-                                      ),
-                                    ],
+                            for (final (type, label) in [
+                              (
+                                'synonym',
+                                AppLocalizations.of(context)
+                                    .reviewExtrasSynonyms,
+                              ),
+                              (
+                                'antonym',
+                                AppLocalizations.of(context)
+                                    .reviewExtrasAntonyms,
+                              ),
+                            ]) ...[
+                              Expanded(
+                                child: FButton(
+                                  size: FButtonSizeVariant.sm,
+                                  variant: _type == type
+                                      ? FButtonVariant.primary
+                                      : FButtonVariant.outline,
+                                  onPress: () => setState(() => _type = type),
+                                  child: Text(
+                                    AppLocalizations.of(context)
+                                        .reviewExtrasTypeCount(
+                                          label,
+                                          _ofType(type).length,
+                                        ),
                                   ),
                                 ),
                               ),
+                              if (type == 'synonym') const Gap(8),
+                            ],
                           ],
                         ),
-                      const Gap(12),
-                      FTextField(
-                        control: FTextFieldControl.managed(
-                          controller: _query,
-                          onChange: (value) => ref
-                              .read(wordCompleteProvider.notifier)
-                              .onQueryChanged(value.text),
-                        ),
-                        hint: AppLocalizations.of(context).reviewExtrasSearchWord,
-                        prefixBuilder: (context, style, variants) =>
-                            FTextField.prefixIconBuilder(
-                              context,
-                              style,
-                              variants,
-                              const Icon(FLucideIcons.search),
+                        const Gap(12),
+                        if (selected.isEmpty)
+                          Text(
+                            _type == 'synonym'
+                                ? AppLocalizations.of(context)
+                                      .reviewExtrasNoSynonym
+                                : AppLocalizations.of(context)
+                                      .reviewExtrasNoAntonym,
+                            style: theme.typography.body.sm.copyWith(
+                              color: theme.colors.mutedForeground,
                             ),
-                      ),
-                      const Gap(8),
-                      _RelationResults(
-                        state: search,
-                        results: results,
-                        selectedIds: {for (final r in selected) r.wordId},
-                        onTap: _toggle,
-                      ),
-                    ],
+                          )
+                        else
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
+                              for (final r in selected)
+                                GestureDetector(
+                                  onTap: () => _toggle(r.wordId, r.lemma),
+                                  child: FBadge(
+                                    variant: FBadgeVariant.secondary,
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(r.lemma),
+                                        const Gap(4),
+                                        Icon(
+                                          FLucideIcons.x,
+                                          size: 12,
+                                          semanticLabel: AppLocalizations.of(
+                                            context,
+                                          ).reviewExtrasRemoveRelation(r.lemma),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        const Gap(12),
+                        FTextField(
+                          control: FTextFieldControl.managed(
+                            controller: _query,
+                            onChange: (value) => ref
+                                .read(wordCompleteProvider.notifier)
+                                .onQueryChanged(value.text),
+                          ),
+                          hint: AppLocalizations.of(context)
+                              .reviewExtrasSearchWord,
+                          prefixBuilder: (context, style, variants) =>
+                              FTextField.prefixIconBuilder(
+                                context,
+                                style,
+                                variants,
+                                const Icon(FLucideIcons.search),
+                              ),
+                        ),
+                        const Gap(8),
+                        _RelationResults(
+                          state: search,
+                          results: results,
+                          selectedIds: {for (final r in selected) r.wordId},
+                          onTap: _toggle,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -248,9 +272,14 @@ class _RelationResults extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.theme;
-    final muted = theme.typography.body.sm.copyWith(color: theme.colors.mutedForeground);
+    final muted = theme.typography.body.sm.copyWith(
+      color: theme.colors.mutedForeground,
+    );
     if (!state.isSearching) {
-      return Text(AppLocalizations.of(context).reviewExtrasMinChars, style: muted);
+      return Text(
+        AppLocalizations.of(context).reviewExtrasMinChars,
+        style: muted,
+      );
     }
     if (state.isLoading) {
       return const Center(child: FCircularProgress());
@@ -363,81 +392,92 @@ class _VariantsSheetState extends State<_VariantsSheet> {
     final theme = context.theme;
     final media = MediaQuery.of(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + media.viewInsets.bottom),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+      padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Text(
-                  AppLocalizations.of(context).reviewVariantTitle,
-                  style: theme.typography.body.lg.copyWith(fontWeight: FontWeight.w600),
-                ),
-              ),
-              FButton(
-                size: FButtonSizeVariant.sm,
-                onPress: () => Navigator.pop(context),
-                child: Text(AppLocalizations.of(context).commonDone),
-              ),
-            ],
-          ),
-          const Gap(4),
-          Text(
-            AppLocalizations.of(context).reviewVariantHint(widget.lemma),
-            style: theme.typography.body.sm.copyWith(color: theme.colors.mutedForeground),
-          ),
-          const Gap(12),
-          if (_items.isNotEmpty) ...[
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final form in _items)
-                  GestureDetector(
-                    onTap: () => _remove(form),
-                    child: FBadge(
-                      variant: FBadgeVariant.secondary,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(form),
-                          const Gap(4),
-                          Icon(
-                            FLucideIcons.x,
-                            size: 12,
-                            semanticLabel: AppLocalizations.of(context).reviewVariantRemove(form),
-                          ),
-                        ],
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      AppLocalizations.of(context).reviewVariantTitle,
+                      style: theme.typography.body.lg.copyWith(
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-              ],
-            ),
-            const Gap(12),
-          ],
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: FTextField(
-                  control: FTextFieldControl.managed(controller: _input),
-                  hint: AppLocalizations.of(context).reviewVariantAddHint,
-                  textInputAction: TextInputAction.done,
-                  onSubmit: (_) => _add(),
-                  error: _error == null ? null : Text(_error!),
+                  FButton(
+                    size: FButtonSizeVariant.sm,
+                    onPress: () => Navigator.pop(context),
+                    child: Text(AppLocalizations.of(context).commonDone),
+                  ),
+                ],
+              ),
+              const Gap(4),
+              Text(
+                AppLocalizations.of(context).reviewVariantHint(widget.lemma),
+                style: theme.typography.body.sm.copyWith(
+                  color: theme.colors.mutedForeground,
                 ),
               ),
-              const Gap(8),
-              FButton(
-                variant: FButtonVariant.outline,
-                onPress: _add,
-                child: Text(AppLocalizations.of(context).reviewVariantAdd),
+              const Gap(12),
+              if (_items.isNotEmpty) ...[
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final form in _items)
+                      GestureDetector(
+                        onTap: () => _remove(form),
+                        child: FBadge(
+                          variant: FBadgeVariant.secondary,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(form),
+                              const Gap(4),
+                              Icon(
+                                FLucideIcons.x,
+                                size: 12,
+                                semanticLabel: AppLocalizations.of(context)
+                                    .reviewVariantRemove(form),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const Gap(12),
+              ],
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: FTextField(
+                      control: FTextFieldControl.managed(controller: _input),
+                      hint: AppLocalizations.of(context).reviewVariantAddHint,
+                      textInputAction: TextInputAction.done,
+                      onSubmit: (_) => _add(),
+                      error: _error == null ? null : Text(_error!),
+                    ),
+                  ),
+                  const Gap(8),
+                  FButton(
+                    variant: FButtonVariant.outline,
+                    onPress: _add,
+                    child: Text(AppLocalizations.of(context).reviewVariantAdd),
+                  ),
+                ],
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }

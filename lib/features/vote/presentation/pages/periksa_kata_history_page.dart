@@ -212,6 +212,7 @@ class _PeriksaKataHistoryPageState
       ),
     );
   }
+
   Widget _buildHistoryTabBody({
     required AsyncValue<PeriksaKataHistoryState> async,
     required String? filter,
@@ -267,10 +268,7 @@ class _PeriksaKataHistoryPageState
         final effective = state.communityStatus == filter
             ? state
             : (cached ??
-                PeriksaKataHistoryState(
-                  communityStatus: filter,
-                  q: state.q,
-                ));
+                  PeriksaKataHistoryState(communityStatus: filter, q: state.q));
         return _buildHistoryScroll(effective, l10n, theme);
       },
     );
@@ -308,7 +306,6 @@ class _PeriksaKataHistoryPageState
 
     return _HistoryList(items: state.items, hasMore: state.hasMore);
   }
-
 }
 
 class _HistoryList extends ConsumerStatefulWidget {
@@ -403,27 +400,31 @@ class _HistoryTileState extends ConsumerState<_HistoryTile> {
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (sheetContext) => Padding(
         padding: MediaQuery.of(sheetContext).viewInsets,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            FTileGroup(
-              children: [
-                FTile(
-                  title: Text(l10n.periksaKataVoteLockedTitle),
-                  subtitle: Text(l10n.periksaKataVoteLockedBody),
-                ),
-                FTile(
-                  title: const Text(''),
-                  suffix: FButton(
-                    onPress: () => Navigator.of(sheetContext).pop(),
-                    child: Text(l10n.commonClose),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FTileGroup(
+                children: [
+                  FTile(
+                    title: Text(l10n.periksaKataVoteLockedTitle),
+                    subtitle: Text(l10n.periksaKataVoteLockedBody),
                   ),
-                ),
-              ],
-            ),
-          ],
+                  FTile(
+                    title: const Text(''),
+                    suffix: FButton(
+                      onPress: () => Navigator.of(sheetContext).pop(),
+                      child: Text(l10n.commonClose),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -443,35 +444,39 @@ class _HistoryTileState extends ConsumerState<_HistoryTile> {
         context: context,
         useRootNavigator: true,
         isScrollControlled: true,
+        useSafeArea: true,
         builder: (sheetContext) => Padding(
           padding: MediaQuery.of(sheetContext).viewInsets,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              FTileGroup(
-                children: [
-                  FTile(
-                    title: Text(l10n.periksaKataUnvoteTitle),
-                    subtitle: Text(l10n.periksaKataUnvoteBody),
-                  ),
-                  FTile(
-                    title: const Text(''),
-                    suffix: FButton(
-                      variant: FButtonVariant.destructive,
-                      onPress: () => Navigator.of(sheetContext).pop(true),
-                      child: Text(l10n.periksaKataUnvoteConfirm),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FTileGroup(
+                  children: [
+                    FTile(
+                      title: Text(l10n.periksaKataUnvoteTitle),
+                      subtitle: Text(l10n.periksaKataUnvoteBody),
                     ),
-                  ),
-                  FTile(
-                    title: const Text(''),
-                    suffix: FButton(
-                      onPress: () => Navigator.of(sheetContext).pop(false),
-                      child: Text(l10n.commonCancel),
+                    FTile(
+                      title: const Text(''),
+                      suffix: FButton(
+                        variant: FButtonVariant.destructive,
+                        onPress: () => Navigator.of(sheetContext).pop(true),
+                        child: Text(l10n.periksaKataUnvoteConfirm),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                    FTile(
+                      title: const Text(''),
+                      suffix: FButton(
+                        onPress: () => Navigator.of(sheetContext).pop(false),
+                        child: Text(l10n.commonCancel),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -552,5 +557,3 @@ class _HistoryTileState extends ConsumerState<_HistoryTile> {
     );
   }
 }
-
-

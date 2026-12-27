@@ -583,7 +583,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Terjemahan diterima sudah'), findsOneWidget);
-    expect(find.text('Menunggu tinjauan'), findsOneWidget);
+    expect(find.text('Menunggu persetujuan'), findsOneWidget);
     expect(find.text('Teks sumber'), findsOneWidget);
     expect(find.text('Terima'), findsOneWidget);
     expect(find.text('Tolak'), findsOneWidget);
@@ -621,7 +621,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Terjemahan diterima sudah'), findsOneWidget);
-    expect(find.text('Menunggu tinjauan'), findsNothing);
+    expect(find.text('Menunggu persetujuan'), findsNothing);
     expect(find.text('Terima'), findsNothing);
   });
 
