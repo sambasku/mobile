@@ -2850,7 +2850,7 @@ abstract class AppLocalizations {
   /// Isi CTA ajukan jadi verifikator di halaman Tim Kami
   ///
   /// In id, this message translates to:
-  /// **'Bantu periksa usulan warga supaya konten tetap akurat. Ajukan diri lewat formulir singkat.'**
+  /// **'Bantu beri persetujuan pada usulan warga supaya konten yang tayang tetap akurat. Ajukan diri lewat formulir singkat.'**
   String get aboutVerifierCtaBody;
 
   /// Label tombol buka formulir pengajuan verifikator

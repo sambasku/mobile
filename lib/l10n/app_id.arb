@@ -1522,7 +1522,7 @@
   "@aboutVerifierCtaTitle": {
     "description": "Judul CTA ajukan jadi verifikator di halaman Tim Kami"
   },
-  "aboutVerifierCtaBody": "Bantu periksa usulan warga supaya konten tetap akurat. Ajukan diri lewat formulir singkat.",
+  "aboutVerifierCtaBody": "Bantu beri persetujuan pada usulan warga supaya konten yang tayang tetap akurat. Ajukan diri lewat formulir singkat.",
   "@aboutVerifierCtaBody": {
     "description": "Isi CTA ajukan jadi verifikator di halaman Tim Kami"
   },

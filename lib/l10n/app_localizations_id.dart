@@ -1577,7 +1577,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get aboutVerifierCtaBody =>
-      'Bantu periksa usulan warga supaya konten tetap akurat. Ajukan diri lewat formulir singkat.';
+      'Bantu beri persetujuan pada usulan warga supaya konten yang tayang tetap akurat. Ajukan diri lewat formulir singkat.';
 
   @override
   String get aboutVerifierCtaAction => 'Ajukan diri';
@@ -21167,7 +21167,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get aboutVerifierCtaBody =>
-      'Bantu periksa usulan warga supaya konten tetap akurat. Ajukan diri lewat formulir singkat.';
+      'Bantu beri persetujuan pada usulan warga supaya konten yang tayang tetap akurat. Ajukan diri lewat formulir singkat.';
 
   @override
   String get aboutVerifierCtaAction => 'Ajukan diri';
