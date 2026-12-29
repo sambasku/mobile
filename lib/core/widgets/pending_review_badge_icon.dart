@@ -1,10 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
+
 import '../theme/f_colors_x.dart';
 import '../../l10n/app_localizations.dart';
 
 /// Ikon `clock` untuk kata yang masih menunggu pengecekan.
-/// Warna [FColorsX.warning] menyesuaikan light/dark.
+/// Warna [FColorsX.warning] = kuning brand `#F5C435`.
 class PendingReviewBadgeIcon extends StatelessWidget {
   const PendingReviewBadgeIcon({super.key, this.size = 18});
 

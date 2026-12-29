@@ -68,7 +68,7 @@ class BejelujorPdf {
   static const _boldAsset = 'assets/fonts/NotoSans-Bold.ttf';
 
   static final _navy = PdfColor.fromInt(0xFF00205B);
-  static final _gold = PdfColor.fromInt(0xFFC9A227);
+  static final _gold = PdfColor.fromInt(0xFFF5C435);
   static final _ink = PdfColor.fromInt(0xFF1A1A1A);
   static final _muted = PdfColor.fromInt(0xFF5C5C5C);
   static final _rule = PdfColor.fromInt(0xFFD6D0C4);

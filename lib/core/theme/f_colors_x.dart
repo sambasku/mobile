@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 
+/// Kuning brand, sama dengan latar logo `#F5C435`.
+const brandYellow = Color(0xFFF5C435);
+
 /// Token semantik yang tidak ada di [FColors] Forui 0.22.
 extension FColorsX on FColors {
   /// Hijau success adaptif - ikon/status terverifikasi.
@@ -13,24 +16,18 @@ extension FColorsX on FColors {
       ? const Color(0xFF4ADE80)
       : const Color(0xFF16A34A);
 
-  /// Glyph di atas fill [success] (badge online, plus buat Jinye).
+  /// Glyph di atas fill [success] (badge online).
   Color get onSuccess => brightness == Brightness.dark
       ? const Color(0xFF09090B)
       : const Color(0xFFFAFAFA);
 
-  /// Cincin Jinye yang belum dilihat - emas logo (`#E8C256`).
+  /// Cincin Jinye yang belum dilihat + badge `+` - kuning brand.
   ///
-  /// Sama di tema terang dan gelap. Acuan: warna tema gelap.
-  /// Tidak mengikuti palet primary supaya identitas logo tetap sama.
-  Color get jinyeUnseen => const Color(0xFFE8C256);
+  /// Sama di tema terang dan gelap. Hijau [success] hanya untuk indikator online.
+  Color get jinyeUnseen => brandYellow;
 
-  /// Amber warning adaptif - status menunggu pengecekan / perhatian.
-  ///
-  /// Light: Tailwind amber-500 (`#F59E0B`).
-  /// Dark: Tailwind amber-400 (`#FBBF24`).
-  Color get warning => brightness == Brightness.dark
-      ? const Color(0xFFFBBF24)
-      : const Color(0xFFF59E0B);
+  /// Warning / status menunggu. Kuning brand `#F5C435`, sama di terang dan gelap.
+  Color get warning => brandYellow;
 
   /// Biru peran verifikator - pembeda dari hijau status kata approved.
   ///

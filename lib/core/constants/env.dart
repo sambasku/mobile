@@ -24,6 +24,13 @@ abstract final class Env {
   static const String? apiHostFallback2Production =
       _Env.apiHostFallback2Production;
 
+  /// Relay Bejanjang Lok. URL publik, dipilih per flavor. Kosong = game offline.
+  @EnviedField(varName: 'SAMBASKU_RELAY_URL_STAGING', optional: true)
+  static const String? relayUrlStaging = _Env.relayUrlStaging;
+
+  @EnviedField(varName: 'SAMBASKU_RELAY_URL_PRODUCTION', optional: true)
+  static const String? relayUrlProduction = _Env.relayUrlProduction;
+
   /// Web OAuth client ID per env (sama dengan API `GOOGLE_CLIENT_ID`
   /// di wrangler/`.env` yang matching). Dipakai sebagai `serverClientId`.
   @EnviedField(varName: 'GOOGLE_WEB_CLIENT_ID_STAGING', optional: true)
@@ -84,6 +91,23 @@ abstract final class Env {
     return F.isStaging || apiHostProduction == null
         ? apiHostStaging
         : apiHostProduction!;
+  }
+
+  /// Relay game sesuai flavor. Tidak jatuh ke flavor lain. Kosong = offline.
+  static String get relayUrl => relayUrlForFlavor(
+        staging: F.isStaging,
+        stagingUrl: relayUrlStaging,
+        productionUrl: relayUrlProduction,
+      );
+
+  /// Pilih URL relay. Dipisah supaya cabang kosong bisa diuji tanpa ganti `.env`.
+  static String relayUrlForFlavor({
+    required bool staging,
+    required String? stagingUrl,
+    required String? productionUrl,
+  }) {
+    if (staging) return _nonEmpty(stagingUrl) ?? '';
+    return _nonEmpty(productionUrl) ?? '';
   }
 
   /// Origin situs publik sesuai flavor (untuk caption share / deep link).

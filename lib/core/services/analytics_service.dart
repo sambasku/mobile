@@ -297,6 +297,8 @@ abstract final class AnalyticsEvents {
 
   static const pantunFeedOpen = 'pantun_feed_open';
   static const permainanListOpen = 'permainan_list_open';
+  static const bejanjangLokOpen = 'bejanjang_lok_open';
+  static const bejanjangLokOnline = 'bejanjang_lok_online';
   static const placeListOpen = 'place_list_open';
   static const cuisineListOpen = 'cuisine_list_open';
   static const pinsOpen = 'pins_open';
@@ -1181,6 +1183,10 @@ class AnalyticsService {
   Future<void> logPantunFeedOpen() => log(AnalyticsEvents.pantunFeedOpen);
 
   Future<void> logPermainanListOpen() => log(AnalyticsEvents.permainanListOpen);
+
+  Future<void> logBejanjangLokOpen() => log(AnalyticsEvents.bejanjangLokOpen);
+
+  Future<void> logBejanjangLokOnline() => log(AnalyticsEvents.bejanjangLokOnline);
 
   Future<void> logGameSoundToggle({
     required String game,

@@ -2,8 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../review/review_router.dart';
+import '../../../../core/theme/f_colors_x.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../review/review_router.dart';
 import '../../domain/entities/dashboard_stats.dart';
 import '../../domain/format_analytics_count.dart';
 
@@ -137,7 +138,7 @@ class _KpiRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: theme.typography.body.xs.copyWith(
                     color: data.attention
-                        ? const Color(0xFFD97706)
+                        ? theme.colors.warning
                         : theme.colors.mutedForeground,
                   ),
                 ),
@@ -150,7 +151,7 @@ class _KpiRow extends StatelessWidget {
             style: theme.typography.body.lg.copyWith(
               fontWeight: FontWeight.w700,
               color: data.attention
-                  ? const Color(0xFFD97706)
+                  ? theme.colors.warning
                   : theme.colors.foreground,
             ),
           ),

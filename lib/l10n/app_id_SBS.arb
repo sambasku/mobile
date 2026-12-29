@@ -7762,6 +7762,20 @@
   "@permainanHeroSubtitle": {
     "description": "Subjudul hero hub Permainan"
   },
+  "bejanjangLokTitle": "Bejanjang Lok!",
+  "@bejanjangLokTitle": {
+    "description": "Nama game jelajah kota 3D di hub Permainan"
+  },
+  "bejanjangLokListSubtitle": "Jelajah kampung Sambas dari atas",
+  "@bejanjangLokListSubtitle": {
+    "description": "Subtitle baris Bejanjang Lok di daftar permainan"
+  },
+  "bejanjangLokUpdateFailed": "Peta belum bisa disiapkan. Coba lagi.",
+  "@bejanjangLokUpdateFailed": {},
+  "bejanjangLokOpening": "Memuat data...",
+  "@bejanjangLokOpening": {
+    "description": "Teks overlay saat Bejanjang Lok sedang dibuka, tap diblokir"
+  },
   "permainanHeroSemantics": "Ilustrasi dua anak bermain puzzle kata di kampung Sambas",
   "@permainanHeroSemantics": {
     "description": "Label semantics gambar hero hub Permainan"

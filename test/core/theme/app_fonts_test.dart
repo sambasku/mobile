@@ -33,7 +33,7 @@ void main() {
       AppFonts.outfitFamily: {'700'},
       AppFonts.plusJakartaSansFamily: {'500'},
       AppFonts.sourceSans3Family: {'500'},
-      AppFonts.dmSansFamily: {'500'},
+      AppFonts.dmSansFamily: {'500', '700'},
     };
     for (final MapEntry(key: family, value: weights) in expected.entries) {
       expect(faces[family], weights, reason: family);
@@ -51,5 +51,22 @@ void main() {
     }
     expect(licensed, containsAll(AppFonts.licenseFolders.keys));
     expect(kDirectOssPackages, containsAll(AppFonts.licenseFolders.keys));
+  });
+
+  test('helper TextStyle memakai family masing-masing', () {
+    expect(AppFonts.charisSil().fontFamily, AppFonts.charisSilFamily);
+    expect(AppFonts.inter().fontFamily, AppFonts.interFamily);
+    expect(
+      AppFonts.playfairDisplay().fontFamily,
+      AppFonts.playfairDisplayFamily,
+    );
+    expect(AppFonts.fraunces().fontFamily, AppFonts.frauncesFamily);
+    expect(AppFonts.outfit().fontFamily, AppFonts.outfitFamily);
+    expect(
+      AppFonts.plusJakartaSans().fontFamily,
+      AppFonts.plusJakartaSansFamily,
+    );
+    expect(AppFonts.sourceSans3().fontFamily, AppFonts.sourceSans3Family);
+    expect(AppFonts.dmSans().fontFamily, AppFonts.dmSansFamily);
   });
 }

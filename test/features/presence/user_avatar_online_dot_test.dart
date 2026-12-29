@@ -230,6 +230,13 @@ void main() {
     );
     expect(find.byIcon(FLucideIcons.messageCircle), findsNothing);
     expect(find.byKey(UserAvatar.onlineDotKey), findsOneWidget);
+    final onlineDot = tester.widget<DecoratedBox>(
+      find.byKey(UserAvatar.onlineDotKey),
+    );
+    expect(
+      (onlineDot.decoration as BoxDecoration).color,
+      foruiPalettes['zinc']!.light.touch.colors.success,
+    );
     expect(badge.width, closeTo(dotLayout, 1.5));
     expect(badge.left, closeTo(ringFrame.left + expected.dx, 1.5));
     expect(badge.top, closeTo(ringFrame.top + expected.dy, 1.5));

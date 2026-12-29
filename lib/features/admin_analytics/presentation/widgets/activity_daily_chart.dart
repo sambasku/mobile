@@ -28,7 +28,7 @@ class _AnalyticsActivityDailyChartState
   static const _seriesKeys = <({String key, Color color})>[
     (key: 'contributions', color: Color(0xFF2563EB)),
     (key: 'votes', color: Color(0xFF16A34A)),
-    (key: 'comments', color: Color(0xFFF59E0B)),
+    (key: 'comments', color: Color(0xFFF5C435)),
     (key: 'newUsers', color: Color(0xFF0EA5E9)),
     (key: 'searches', color: Color(0xFF8B5CF6)),
   ];

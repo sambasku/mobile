@@ -237,14 +237,14 @@ class _MerangkaiHexBoardState extends State<MerangkaiHexBoard>
         ? colors.primary.withValues(alpha: 0.85)
         : isChecking
         ? colors.primary.withValues(alpha: 0.75)
-        : const Color(0xFFF59E0B).withValues(alpha: 0.38);
+        : const Color(0xFFF5C435).withValues(alpha: 0.38);
     Color pathLineGlow = errorFlash
         ? colors.destructive.withValues(alpha: 0.28)
         : successFlash
         ? colors.primary.withValues(alpha: 0.22)
         : isChecking
         ? colors.primary.withValues(alpha: 0.2)
-        : const Color(0xFFF59E0B).withValues(alpha: 0.14);
+        : const Color(0xFFF5C435).withValues(alpha: 0.14);
     Color chainFill = errorFlash
         ? colors.destructive.withValues(alpha: 0.32)
         : successFlash

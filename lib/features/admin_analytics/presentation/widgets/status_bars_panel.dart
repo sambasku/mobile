@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import '../../../../core/theme/f_colors_x.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/dashboard_stats.dart';
 import '../../domain/format_analytics_count.dart';
@@ -176,7 +177,7 @@ class _StatusRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.theme;
     final accent = item.attention
-        ? const Color(0xFFD97706)
+        ? theme.colors.warning
         : theme.colors.foreground;
 
     return Padding(

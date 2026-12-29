@@ -242,7 +242,7 @@ class _MerangkaiHowToExample extends StatelessWidget {
           fill: colors.secondary,
           stroke: colors.border,
           chainFill: colors.primary.withValues(alpha: 0.35),
-          pathLine: const Color(0xFFF59E0B).withValues(alpha: 0.55),
+          pathLine: const Color(0xFFF5C435).withValues(alpha: 0.55),
           textColor: colors.foreground,
         ),
       ),

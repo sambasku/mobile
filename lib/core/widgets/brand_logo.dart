@@ -1,52 +1,87 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:forui/forui.dart';
 
 import '../../flavors.dart';
+import '../theme/app_fonts.dart';
 import 'beta_badge.dart';
 
-const kBrandMarkDarkAsset = 'assets/icons/logo_alpha_dark.png';
-const kBrandMarkLightAsset = 'assets/icons/logo_alpha_light.png';
-const kBrandWordmarkDarkAsset = 'assets/svg/sambasku_header_dark.svg';
-const kBrandWordmarkLightAsset = 'assets/svg/sambasku_header_light.svg';
+const kBrandMarkAsset = 'assets/icons/logo.png';
+const kBrandMarkSvgAsset = 'assets/svg/sambasku_v2.svg';
+const kBrandMarkAndroid12Asset = 'assets/icons/logo_android12.png';
 
-/// Ukuran BrandMark hero (splash custom + halaman login).
+/// Slot BrandMark hero (login, onboarding, about).
 const kBrandMarkHeroSize = 248.0;
 
-/// Logo stacked (perisai + wordmark) adaptif terang/gelap.
-/// Login, onboarding, about. Teks "SambasKu" sudah di aset.
-/// Gelap: [kBrandMarkDarkAsset]. Terang: [kBrandMarkLightAsset].
+/// Padding dalam slot hero. Logo v2 full-bleed; inset ini mengecilkan
+/// kotak emas ke lebar logo alpha lama (~110 di slot 248).
+const kBrandMarkHeroPad = 68.0;
+
+/// Sisi SVG di dalam slot hero setelah padding.
+const kBrandMarkHeroInnerSize = kBrandMarkHeroSize - kBrandMarkHeroPad * 2;
+
+/// Logo splash custom: lebih kecil dari slot hero.
+const kBrandMarkSplashSize = 168.0;
+
+/// Radius kotak emas BrandMark (about, login, onboarding).
+const kBrandMarkRadius = 15.0;
+
+/// Logo v2: SVG utuh (kotak emas + maskot + mata stroke). Login, onboarding,
+/// about, splash. [splash] true tanpa ClipRRect.
 class BrandMark extends StatelessWidget {
-  const BrandMark({super.key, this.size = 168, this.frameBuilder});
+  const BrandMark({
+    super.key,
+    this.size = 168,
+    this.frameBuilder,
+    this.splash = false,
+  });
 
   final double size;
   final ImageFrameBuilder? frameBuilder;
 
+  /// Splash: SVG tanpa radius. Default: ClipRRect 15.
+  final bool splash;
+
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return Image.asset(
-      dark ? kBrandMarkDarkAsset : kBrandMarkLightAsset,
-      width: size,
-      height: size,
+    final pad = splash ? 0.0 : kBrandMarkHeroPad * (size / kBrandMarkHeroSize);
+    final inner = size - pad * 2;
+    final mark = SvgPicture.asset(
+      kBrandMarkSvgAsset,
+      width: inner,
+      height: inner,
       fit: BoxFit.contain,
-      frameBuilder: frameBuilder,
-      errorBuilder: (context, error, stackTrace) {
-        final fallback = Icon(
-          Icons.menu_book_rounded,
-          size: size * 0.4,
-          color: Colors.grey,
-        );
-        if (frameBuilder != null) {
-          return frameBuilder!(context, fallback, 0, true);
-        }
-        return fallback;
-      },
+      semanticsLabel: 'SambasKu',
     );
+    final clipped = splash
+        ? mark
+        : ClipRRect(
+            borderRadius: BorderRadius.circular(kBrandMarkRadius),
+            child: mark,
+          );
+    // Align: ListView kasih lebar ketat. Tanpa ini slot 248 melebar,
+    // ClipRRect jadi persegi panjang, sudut kotak emas tidak terpotong.
+    final child = pad == 0
+        ? clipped
+        : Align(
+            alignment: Alignment.center,
+            widthFactor: 1,
+            heightFactor: 1,
+            child: SizedBox(
+              width: size,
+              height: size,
+              child: Padding(padding: EdgeInsets.all(pad), child: clipped),
+            ),
+          );
+    // SVG lokal siap di frame pertama; login Skeletonizer tetap selesai.
+    if (frameBuilder != null) {
+      return frameBuilder!(context, child, 0, true);
+    }
+    return child;
   }
 }
 
-/// Logo persegi per flavor (`logo.png` / `logo.staging.png`), radius 15.
-/// Splash. Staging: pita STG di aset.
+/// Logo persegi v2 (`logo.png`), radius 15. Staging = production.
 class BrandLogo extends StatelessWidget {
   const BrandLogo({
     super.key,
@@ -96,14 +131,10 @@ class BrandLogo extends StatelessWidget {
   }
 }
 
-/// Wordmark landscape adaptif (putih di gelap / navy-gold di terang).
-/// App bar tab Home.
+/// Wordmark teks `SambasKu`, DM Sans Bold.
+/// Warna ikut token tema `foreground`. App bar tab Home.
 class BrandWordmark extends StatelessWidget {
-  const BrandWordmark({
-    super.key,
-    this.height = 28,
-    this.showBetaBadge = true,
-  });
+  const BrandWordmark({super.key, this.height = 28, this.showBetaBadge = true});
 
   final double height;
 
@@ -112,13 +143,15 @@ class BrandWordmark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final wordmark = SvgPicture.asset(
-      dark ? kBrandWordmarkDarkAsset : kBrandWordmarkLightAsset,
-      height: height,
-      fit: BoxFit.contain,
-      alignment: Alignment.centerLeft,
-      semanticsLabel: 'SambasKu',
+    final wordmark = Text(
+      'SambasKu',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: AppFonts.dmSans(
+        fontSize: height,
+        fontWeight: FontWeight.w700,
+        height: 1,
+      ).copyWith(color: context.theme.colors.foreground),
     );
     if (!showBetaBadge || !F.isBeta) return wordmark;
     return Row(

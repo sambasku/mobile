@@ -26467,6 +26467,30 @@ abstract class AppLocalizations {
   /// **'Asah kosakata Melayu Sambas lewat tebak kata dan teka-teki.'**
   String get permainanHeroSubtitle;
 
+  /// Nama game jelajah kota 3D di hub Permainan
+  ///
+  /// In id, this message translates to:
+  /// **'Bejanjang Lok!'**
+  String get bejanjangLokTitle;
+
+  /// Subtitle baris Bejanjang Lok di daftar permainan
+  ///
+  /// In id, this message translates to:
+  /// **'Jelajah kampung Sambas dari atas'**
+  String get bejanjangLokListSubtitle;
+
+  /// No description provided for @bejanjangLokUpdateFailed.
+  ///
+  /// In id, this message translates to:
+  /// **'Peta belum bisa disiapkan. Coba lagi.'**
+  String get bejanjangLokUpdateFailed;
+
+  /// Teks overlay saat Bejanjang Lok sedang dibuka, tap diblokir
+  ///
+  /// In id, this message translates to:
+  /// **'Memuat data...'**
+  String get bejanjangLokOpening;
+
   /// Label semantics gambar hero hub Permainan
   ///
   /// In id, this message translates to:

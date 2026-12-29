@@ -80,6 +80,11 @@ android {
         checkReleaseBuilds = false
     }
 
+    // Paket Godot dibaca acak dari APK; jangan dikompres.
+    androidResources {
+        noCompress += "pck"
+    }
+
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
@@ -100,6 +105,9 @@ dependencies {
     implementation("androidx.media3:media3-transformer:1.5.1")
     implementation("androidx.media3:media3-effect:1.5.1")
     implementation("com.google.guava:guava:33.3.1-android")
+    // Mesin Bejanjang Lok. Versi harus sama dengan editor Godot yang
+    // mengekspor paketnya (asset-3d/dev/godot).
+    implementation("org.godotengine:godot:4.8.0.stable")
     testImplementation("junit:junit:4.13.2")
 }
 

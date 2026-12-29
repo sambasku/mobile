@@ -174,7 +174,7 @@ class _NetworkRecordTile extends StatelessWidget {
     case 'STALE':
       return (
         const Color(0xFFB45309),
-        const Color(0xFFF59E0B).withValues(alpha: 0.18),
+        const Color(0xFFF5C435).withValues(alpha: 0.18),
       );
     case 'DEGRADED':
       return (

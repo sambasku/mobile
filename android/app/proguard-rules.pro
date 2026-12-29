@@ -6,3 +6,7 @@
 
 # SQLCipher (Bejelujor Phase 7E) - R8 jangan strip native bridge.
 -keep class net.sqlcipher.** { *; }
+
+# Godot (Bejanjang Lok) - dipanggil dari native lewat JNI, AAR tidak membawa
+# aturan keep sendiri.
+-keep class org.godotengine.godot.** { *; }

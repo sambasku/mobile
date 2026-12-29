@@ -22,7 +22,6 @@ class F {
 
   static String get title => isStaging ? 'SambasKu' : 'SambasKu';
 
-  /// Path aset logo in-app + sumber ikon launcher (pola jnn_mobile).
-  static String get logoAsset =>
-      isStaging ? 'assets/icons/logo.staging.png' : 'assets/icons/logo.png';
+  /// Path aset logo in-app + sumber ikon launcher. Staging = production.
+  static String get logoAsset => 'assets/icons/logo.png';
 }

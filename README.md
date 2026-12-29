@@ -32,7 +32,7 @@ atau deploy otomatis. Semua keputusan akhir ada di tangan pengelola.
 
 | Flavor | Logo aset | Host API |
 | --- | --- | --- |
-| `staging` | `assets/icons/logo.staging.png` | `SAMBASKU_API_HOST_STAGING` → `https://sambasku-staging.iamutaki.com` |
+| `staging` | `assets/icons/logo.png` | `SAMBASKU_API_HOST_STAGING` → `https://sambasku-staging.iamutaki.com` |
 | `production` | `assets/icons/logo.png` | `SAMBASKU_API_HOST_PRODUCTION` → `https://api.sambasku.com` |
 
 Host dipilih di `lib/core/constants/env.dart` lewat `F.appFlavor`.

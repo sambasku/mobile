@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#FFFFFF</color>
+    <color name="ic_launcher_background">#F5C435</color>
+    <color name="bejanjang_lok_background">#C0E8E6</color>
 </resources>

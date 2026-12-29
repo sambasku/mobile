@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/auth_token_storage.dart';
@@ -16,7 +17,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../widgets/dismiss_keyboard_on_tap.dart';
 import 'splash_sponsor_slot.dart';
 
-/// Splash branded: latar full-bleed, BrandMark di zona atas, slot sponsor
+/// Splash branded: latar `#F5C435`, BrandMark di zona atas, slot sponsor
 /// dari API (fail-soft kosong), spinner + tagline di kaki.
 class SplashPage extends ConsumerStatefulWidget {
   const SplashPage({super.key});
@@ -204,128 +205,110 @@ class _SplashPageState extends ConsumerState<SplashPage>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final bg = dark
-        ? 'assets/images/splashscreen_dark.png'
-        : 'assets/images/splashscreen_white.png';
-    final ink = dark ? const Color(0xFFFAFAF9) : const Color(0xFF1C1917);
-    final fade = dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
+    const ink = Color(0xFF09090B);
+    const fade = Color(0xFFF5C435);
     final tagline = l10n.splashTagline;
 
     final logo = FadeTransition(
       opacity: _logoFade,
       child: ScaleTransition(
         scale: _logoScale,
-        child: const BrandMark(size: kBrandMarkHeroSize),
+        child: const BrandMark(size: kBrandMarkSplashSize, splash: true),
       ),
     );
-    final footer = DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            fade.withValues(alpha: 0),
-            fade.withValues(alpha: 0.88),
-            fade.withValues(alpha: 0.96),
-          ],
-          stops: const [0, 0.28, 1],
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 28, 16, 12),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              height: SplashPage.sponsorSlotHeight,
-              width: double.infinity,
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: SplashSponsorSlot(logos: _logos, dark: dark),
+    final footer = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 28, 16, 12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            height: SplashPage.sponsorSlotHeight,
+            width: double.infinity,
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: SplashSponsorSlot(logos: _logos, dark: false),
+            ),
+          ),
+          const Gap(8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TickerMode(
+                enabled: true,
+                child: FCircularProgress.loader(
+                  size: .sm,
+                  style: FCircularProgressStyleDelta.delta(
+                    iconStyle: IconThemeDataDelta.delta(
+                      color: ink.withValues(alpha: 0.85),
+                    ),
+                  ),
+                ),
               ),
-            ),
-            const Gap(8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TickerMode(
-                  enabled: true,
-                  child: FCircularProgress.loader(
-                    size: .sm,
-                    style: FCircularProgressStyleDelta.delta(
-                      iconStyle: IconThemeDataDelta.delta(
-                        color: ink.withValues(alpha: 0.85),
-                      ),
+              const Gap(10),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    tagline,
+                    maxLines: 1,
+                    softWrap: false,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: ink.withValues(alpha: 0.85),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      height: 1.2,
                     ),
                   ),
                 ),
-                const Gap(10),
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      tagline,
-                      maxLines: 1,
-                      softWrap: false,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: ink.withValues(alpha: 0.85),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        height: 1.2,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const Gap(24),
-          ],
-        ),
+              ),
+            ],
+          ),
+          const Gap(24),
+        ],
       ),
     );
 
     final landscape =
         MediaQuery.orientationOf(context) == Orientation.landscape;
 
-    return ColoredBox(
-      color: fade,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(
-            bg,
-            fit: BoxFit.cover,
-            gaplessPlayback: true,
-            errorBuilder: (_, _, _) => const SizedBox.expand(),
-          ),
-          SafeArea(
-            child: landscape
-                ? Row(
-                    children: [
-                      Expanded(
-                        child: Center(
-                          child: FittedBox(fit: BoxFit.scaleDown, child: logo),
-                        ),
-                      ),
-                      Expanded(
-                        child: Align(
-                          alignment: Alignment.bottomCenter,
-                          child: SingleChildScrollView(
-                            reverse: true,
-                            child: footer,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: ColoredBox(
+        color: fade,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SafeArea(
+              child: landscape
+                  ? Row(
+                      children: [
+                        Expanded(
+                          child: Center(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: logo,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  )
-                : Column(
-                    children: [const Gap(56), logo, const Spacer(), footer],
-                  ),
-          ),
-        ],
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.bottomCenter,
+                            child: SingleChildScrollView(
+                              reverse: true,
+                              child: footer,
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  : Column(
+                      children: [const Gap(56), logo, const Spacer(), footer],
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }

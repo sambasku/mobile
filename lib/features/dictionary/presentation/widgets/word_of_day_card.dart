@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:sambasku_mobile/l10n/app_localizations.dart';
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
@@ -319,65 +318,32 @@ class _WordOfDaySkeleton extends StatelessWidget {
         data: SkeletonizerConfigData(effectResolver: shimmerResolver),
         child: IgnorePointer(
           child: Material(
-            color: Colors.transparent,
+            color: muted,
             clipBehavior: Clip.antiAlias,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Stack(
-              fit: StackFit.passthrough,
-              children: [
-                // Background image
-                Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      image: DecorationImage(
-                        image: const AssetImage(
-                          'assets/images/wotd_cover.webp',
-                        ),
-                        fit: BoxFit.cover,
-                        alignment: Alignment.bottomCenter,
-                      ),
-                    ),
-                  ),
-                ),
-                // Overlay
-                Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.transparent,
-                          Colors.black.withValues(alpha: 0.10),
-                          Colors.black.withValues(alpha: 0.30),
-                        ],
-                        stops: const [0.0, 0.35, 1.0],
-                      ),
-                    ),
-                  ),
-                ),
-                // Skeleton content
-                Padding(
-                  padding: EdgeInsets.fromLTRB(10, 6, 10, 6),
-                  child: Skeletonizer(
-                    enabled: true,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+            child: const Padding(
+              padding: EdgeInsets.fromLTRB(10, 6, 10, 6),
+              child: Skeletonizer(
+                enabled: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        Text(
-                          AppLocalizations.of(context).dictSkeletonLemmaShort,
-                        ),
-                        Gap(2),
-                        Text(AppLocalizations.of(context).dictSkeletonGloss),
-                        Gap(1),
-                        Text(AppLocalizations.of(context).dictSkeletonGloss),
+                        Bone.square(size: 24, uniRadius: 8),
+                        Gap(8),
+                        Expanded(child: Bone(height: 14)),
                       ],
                     ),
-                  ),
+                    Gap(2),
+                    Bone(width: 120, height: 10),
+                    Gap(1),
+                    Bone(width: 180, height: 10),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

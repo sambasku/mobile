@@ -114,8 +114,8 @@ final Map<String, ForuiPalette> foruiPalettes = {
   ),
   'yellow': (
     label: 'Kuning',
-    light: _p(c: _c(const Color(0xFFFFFFFF), const Color(0xFF09090B), const Color(0xFFFCC800), const Color(0xFF733E0A), const Color(0xFFF4F4F5), const Color(0xFF18181B), const Color(0xFFF4F4F5), const Color(0xFF71717B), const Color(0xFFFFFFFF), const Color(0xFFE4E4E7), dark: false)),
-    dark: _p(c: _c(const Color(0xFF09090B), const Color(0xFFFAFAFA), const Color(0xFFEFB100), const Color(0xFF733E0A), const Color(0xFF27272A), const Color(0xFFFAFAFA), const Color(0xFF27272A), const Color(0xFF9F9FA9), const Color(0xFF18181B), const Color(0x1AFFFFFF), dark: true)),
+    light: _p(c: _c(const Color(0xFFFFFFFF), const Color(0xFF09090B), const Color(0xFFF5C435), const Color(0xFF733E0A), const Color(0xFFF4F4F5), const Color(0xFF18181B), const Color(0xFFF4F4F5), const Color(0xFF71717B), const Color(0xFFFFFFFF), const Color(0xFFE4E4E7), dark: false)),
+    dark: _p(c: _c(const Color(0xFF09090B), const Color(0xFFFAFAFA), const Color(0xFFF5C435), const Color(0xFF733E0A), const Color(0xFF27272A), const Color(0xFFFAFAFA), const Color(0xFF27272A), const Color(0xFF9F9FA9), const Color(0xFF18181B), const Color(0x1AFFFFFF), dark: true)),
   ),
 };
 

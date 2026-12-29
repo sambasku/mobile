@@ -48,8 +48,8 @@
 		s10.4-19.4,10.4-30.8C1458.8,309.2,1456.8,300.6,1452.9,293.9L1452.9,293.9z"/>
 </g>
 <linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="1490.58" y1="261.405" x2="1730.39" y2="261.405" gradientTransform="matrix(1 0 0 -1 0 524)">
-	<stop  offset="0" style="stop-color:#E8C256"/>
-	<stop  offset="1" style="stop-color:#D4AF37"/>
+	<stop  offset="0" style="stop-color:#F5C435"/>
+	<stop  offset="1" style="stop-color:#F5C435"/>
 </linearGradient>
 <polygon fill="url(#SVGID_1_)" points="1730.4,221.5 1730.4,142.7 1596.7,245.7 1490.6,147.8 1490.6,222.5 1590.2,315.4 1490.6,315.4 
 	1490.6,382.5 1730.4,382.5 1730.4,315.4 1670.3,315.4 1643.3,290.2 "/>

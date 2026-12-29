@@ -125,6 +125,16 @@
                 <data android:scheme="https" android:host="${deepLinkHost}" android:pathPrefix="/bejelujur/invite" />
             </intent-filter>
         </activity>
+        <!-- Bejanjang Lok (Godot). Proses sendiri: Godot mematikan prosesnya
+             saat keluar, jadi tidak boleh satu proses dengan Flutter. -->
+        <activity
+            android:name=".BejanjangLokActivity"
+            android:exported="false"
+            android:process=":bejanjang_lok"
+            android:launchMode="singleTop"
+            android:screenOrientation="userLandscape"
+            android:theme="@style/BejanjangLokTheme"
+            android:configChanges="layoutDirection|locale|orientation|keyboardHidden|screenSize|smallestScreenSize|density|keyboard|navigation|screenLayout|uiMode|fontScale" />
         <!-- GitHub OAuth tidak memakai RedirectUriReceiverActivity AppAuth.
              HTTPS /oauth/github harus load di browser → JS ke sambasku://app/oauth/github.
              Jangan daftarkan App Link HTTPS ke path itu (akan memotong halaman web). -->

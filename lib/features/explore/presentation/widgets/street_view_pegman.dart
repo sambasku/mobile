@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../shared/widgets/floating_overlay_icon_button.dart';
 
 /// Kuning sama dengan dot pending di profil. Ikon zinc gelap di atas amber.
-const _gold = Color(0xFFF59E0B);
+const _gold = Color(0xFFF5C435);
 const _iconOnGold = Color(0xFF18181B);
 
 /// Tombol pegman: tap = tampilkan petunjuk, tahan lalu seret ke peta dan

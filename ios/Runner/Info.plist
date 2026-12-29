@@ -147,5 +147,7 @@
 				</dict>
 			</dict>
 		</array>
+		<key>godot_path</key>
+		<string>Frameworks/BejanjangLok.framework</string>
 	</dict>
 </plist>

@@ -8,8 +8,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/services/analytics_service.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
+import '../../../bejanjang_lok/bejanjang_lok_launcher.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
     show ProfileBarClearanceHeader;
 
@@ -33,19 +35,30 @@ class _Permainan {
   final String? coverAsset;
 }
 
-const _items = <_Permainan>[
-  _Permainan(
+/// Bukan route Flutter: dibuka sebagai layar Godot lewat launcher.
+const _bejanjangLokPath = 'godot:bejanjang-lok';
+
+/// Hub permainan. Bejanjang Lok hanya staging: flavor prod disembunyikan dulu.
+List<_Permainan> get _items => [
+  const _Permainan(
     id: 'tujuman',
     icon: FLucideIcons.grid2x2,
     path: '/entertainment/tujuman',
     coverAsset: 'assets/images/explore_covers/permainan_tujuman.svg',
   ),
-  _Permainan(
+  const _Permainan(
     id: 'merangkai',
     icon: FLucideIcons.hexagon,
     path: '/entertainment/merangkai',
     coverAsset: 'assets/images/explore_covers/permainan_merangkai.svg',
   ),
+  if (BejanjangLokLauncher.listedInHub)
+    const _Permainan(
+      id: 'bejanjangLok',
+      icon: FLucideIcons.landmark,
+      path: _bejanjangLokPath,
+      coverAsset: 'assets/images/explore_covers/permainan_bejanjang_lok.svg',
+    ),
 ];
 
 const _permainanHeroAsset = 'assets/images/permainan/hero.webp';
@@ -62,6 +75,10 @@ const _kCoverSize = 64.0;
     title: l10n.merangkaiTitle,
     subtitle: l10n.merangkaiListSubtitle,
   ),
+  'bejanjangLok' => (
+    title: l10n.bejanjangLokTitle,
+    subtitle: l10n.bejanjangLokListSubtitle,
+  ),
   _ => (title: id, subtitle: ''),
 };
 
@@ -74,73 +91,152 @@ class PermainanListPage extends StatefulWidget {
   State<PermainanListPage> createState() => _PermainanListPageState();
 }
 
-class _PermainanListPageState extends State<PermainanListPage> {
+class _PermainanListPageState extends State<PermainanListPage>
+    with WidgetsBindingObserver {
+  var _openingGame = false;
+  var _awaitingGameReturn = false;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     Future<void>.microtask(() {
       unawaited(AnalyticsService.instance.logPermainanListOpen());
     });
   }
 
   @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || !_awaitingGameReturn) return;
+    _awaitingGameReturn = false;
+    if (mounted) setState(() => _openingGame = false);
+  }
+
+  Future<void> _open(String path) async {
+    if (path != _bejanjangLokPath) {
+      unawaited(context.push(path));
+      return;
+    }
+    if (!BejanjangLokLauncher.listedInHub || _openingGame) return;
+    setState(() => _openingGame = true);
+    unawaited(AnalyticsService.instance.logBejanjangLokOpen());
+    final opened = await BejanjangLokLauncher.open();
+    if (!mounted) return;
+    if (!opened) {
+      setState(() => _openingGame = false);
+      await showAppErrorSheet(
+        context,
+        message: AppLocalizations.of(context).bejanjangLokUpdateFailed,
+      );
+      return;
+    }
+    // Overlay tetap sampai game menutupi layar, biar tap tidak tembus
+    // di jeda antara startActivity dan Godot siap.
+    _awaitingGameReturn = true;
+    unawaited(
+      Future<void>.delayed(const Duration(seconds: 4), () {
+        if (!mounted || !_awaitingGameReturn) return;
+        _awaitingGameReturn = false;
+        setState(() => _openingGame = false);
+      }),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final theme = context.theme;
     final barOffset =
         MediaQuery.paddingOf(context).top + ProfileHeroShell.barHeight;
-    return FScaffold(
-      childPad: false,
-      child: ProfileHeroShell(
-        showBack: true,
-        onBack: () => context.canPop() ? context.pop() : context.go('/explore'),
-        backLabel: l10n.commonBack,
-        coverHeight: CoverHero.heightOf(MediaQuery.sizeOf(context).width),
-        coverBleedsUnderStatusBar: false,
-        title: l10n.permainanTitle,
-        compactActions: true,
-        scrollView: CustomScrollView(
-          slivers: [
-            SliverPersistentHeader(
-              pinned: true,
-              delegate: ProfileBarClearanceHeader(height: barOffset),
-            ),
-            SliverToBoxAdapter(
-              child: CoverHero(
-                asset: _permainanHeroAsset,
-                title: l10n.permainanTitle,
-                subtitle: l10n.permainanHeroSubtitle,
-                semanticLabel: l10n.permainanHeroSemantics,
-              ),
-            ),
-            if (_items.isEmpty)
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: _PermainanEmpty(l10n: l10n),
-              )
-            else
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(
-                  12,
-                  8,
-                  12,
-                  MediaQuery.paddingOf(context).bottom,
+    return Stack(
+      children: [
+        FScaffold(
+          childPad: false,
+          child: ProfileHeroShell(
+            showBack: true,
+            onBack: () =>
+                context.canPop() ? context.pop() : context.go('/explore'),
+            backLabel: l10n.commonBack,
+            coverHeight: CoverHero.heightOf(MediaQuery.sizeOf(context).width),
+            coverBleedsUnderStatusBar: false,
+            title: l10n.permainanTitle,
+            compactActions: true,
+            scrollView: CustomScrollView(
+              slivers: [
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: ProfileBarClearanceHeader(height: barOffset),
                 ),
-                sliver: SliverList.builder(
-                  itemCount: _items.length,
-                  itemBuilder: (context, i) {
-                    final item = _items[i];
-                    return _PermainanListTile(
-                      item: item,
-                      onTap: item.path == null
-                          ? null
-                          : () => context.push(item.path!),
-                    );
-                  },
+                SliverToBoxAdapter(
+                  child: CoverHero(
+                    asset: _permainanHeroAsset,
+                    title: l10n.permainanTitle,
+                    subtitle: l10n.permainanHeroSubtitle,
+                    semanticLabel: l10n.permainanHeroSemantics,
+                  ),
                 ),
-              ),
-          ],
+                if (_items.isEmpty)
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: _PermainanEmpty(l10n: l10n),
+                  )
+                else
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(
+                      12,
+                      8,
+                      12,
+                      MediaQuery.paddingOf(context).bottom,
+                    ),
+                    sliver: SliverList.builder(
+                      itemCount: _items.length,
+                      itemBuilder: (context, i) {
+                        final item = _items[i];
+                        return _PermainanListTile(
+                          item: item,
+                          onTap: item.path == null || _openingGame
+                              ? null
+                              : () => _open(item.path!),
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
-      ),
+        if (_openingGame)
+          Positioned.fill(
+            child: AbsorbPointer(
+              child: ColoredBox(
+                color: theme.colors.background.withValues(alpha: 0.78),
+                child: SafeArea(
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const FCircularProgress(),
+                        const Gap(8),
+                        Text(
+                          l10n.bejanjangLokOpening,
+                          style: theme.typography.body.sm.copyWith(
+                            color: theme.colors.mutedForeground,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

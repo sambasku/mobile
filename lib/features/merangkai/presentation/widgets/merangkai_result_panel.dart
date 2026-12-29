@@ -63,7 +63,7 @@ class _MerangkaiResultPanelState extends State<MerangkaiResultPanel>
               animation: _fx,
               colors: [
                 colors.primary,
-                const Color(0xFFF59E0B),
+                const Color(0xFFF5C435),
                 const Color(0xFF6AAA64),
               ],
             )

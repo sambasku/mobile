@@ -409,7 +409,7 @@ class _DiscussionReviewBodyState extends ConsumerState<_DiscussionReviewBody> {
                                   label: AppLocalizations.of(
                                     context,
                                   ).reviewDiscussionBadgeViolence,
-                                  color: const Color(0xFFF59E0B),
+                                  color: const Color(0xFFF5C435),
                                 ),
                               ),
                           ],

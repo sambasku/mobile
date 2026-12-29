@@ -23,8 +23,8 @@ class _PodiumPalette {
 _PodiumPalette? _podiumPalette(int rank) {
   return switch (rank) {
     1 => const _PodiumPalette(
-        metal: Color(0xFFC9A227),
-        metalSoft: Color(0x33C9A227),
+        metal: Color(0xFFF5C435),
+        metalSoft: Color(0x33F5C435),
         icon: FLucideIcons.crown,
       ),
     2 => const _PodiumPalette(

@@ -1,6 +1,7 @@
 import 'package:forui/forui.dart';
 import 'package:gap/gap.dart';
 import 'package:material_ui/material_ui.dart';
+
 import '../../../core/router/app_router.dart';
 import '../../../core/widgets/brand_logo.dart';
 import '../../../l10n/app_localizations.dart';
@@ -43,7 +44,6 @@ class _SplashSponsorDevPageState extends State<_SplashSponsorDevPage> {
   int _intan = 3;
   int _emas = 5;
   int _seed = 1;
-  bool _forceDark = false;
   _HolderBgMode _holderMode = _HolderBgMode.theme;
   MockSplashImageRatio _imageRatio = MockSplashImageRatio.square;
   bool _transparentPng = true;
@@ -55,13 +55,13 @@ class _SplashSponsorDevPageState extends State<_SplashSponsorDevPage> {
   };
 
   List<SplashSponsorLogo> _logos() => buildMockSplashSponsors(
-        mustika: _mustika,
-        intan: _intan,
-        emas: _emas,
-        seed: _seed,
-        ratio: _imageRatio,
-        transparentPng: _transparentPng,
-      );
+    mustika: _mustika,
+    intan: _intan,
+    emas: _emas,
+    seed: _seed,
+    ratio: _imageRatio,
+    transparentPng: _transparentPng,
+  );
 
   void _fillMax() {
     setState(() {
@@ -92,7 +92,6 @@ class _SplashSponsorDevPageState extends State<_SplashSponsorDevPage> {
         fullscreenDialog: true,
         builder: (_) => _SplashSponsorPreviewPage(
           logos: logos,
-          forceDark: _forceDark,
           logoBackground: _holderOverride,
         ),
       ),
@@ -140,15 +139,6 @@ class _SplashSponsorDevPageState extends State<_SplashSponsorDevPage> {
         devToolListSection(
           context,
           children: [
-            SimpleListRow(
-              title: 'Paksa tema gelap',
-              subtitle: const Text('Splash + default holder logo'),
-              trailing: FSwitch(
-                value: _forceDark,
-                onChange: (v) => setState(() => _forceDark = v),
-              ),
-              showChevron: false,
-            ),
             SimpleListRow(
               title: 'PNG transparan',
               subtitle: const Text(
@@ -256,12 +246,12 @@ class _SplashSponsorDevPageState extends State<_SplashSponsorDevPage> {
         ),
         const Gap(8),
         ColoredBox(
-          color: _forceDark ? const Color(0xFF0C0A09) : const Color(0xFFFAFAF9),
+          color: const Color(0xFFF5C435),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
             child: SplashSponsorSlot(
               logos: logos,
-              dark: _forceDark,
+              dark: false,
               logoBackground: _holderOverride,
             ),
           ),
@@ -322,14 +312,9 @@ class _CountTile extends StatelessWidget {
 
 /// Splash mock fullscreen - tidak auto-navigate; tutup dengan tombol.
 class _SplashSponsorPreviewPage extends StatefulWidget {
-  const _SplashSponsorPreviewPage({
-    required this.logos,
-    required this.forceDark,
-    this.logoBackground,
-  });
+  const _SplashSponsorPreviewPage({required this.logos, this.logoBackground});
 
   final List<SplashSponsorLogo> logos;
-  final bool forceDark;
   final Color? logoBackground;
 
   @override
@@ -350,13 +335,11 @@ class _SplashSponsorPreviewPageState extends State<_SplashSponsorPreviewPage>
       vsync: this,
       duration: const Duration(milliseconds: 900),
     );
-    _logoFade = CurvedAnimation(
-      parent: _logoCtrl,
-      curve: Curves.easeOutCubic,
-    );
-    _logoScale = Tween<double>(begin: 0.92, end: 1).animate(
-      CurvedAnimation(parent: _logoCtrl, curve: Curves.easeOutCubic),
-    );
+    _logoFade = CurvedAnimation(parent: _logoCtrl, curve: Curves.easeOutCubic);
+    _logoScale = Tween<double>(
+      begin: 0.92,
+      end: 1,
+    ).animate(CurvedAnimation(parent: _logoCtrl, curve: Curves.easeOutCubic));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _logoCtrl.forward();
@@ -371,30 +354,18 @@ class _SplashSponsorPreviewPageState extends State<_SplashSponsorPreviewPage>
 
   @override
   Widget build(BuildContext context) {
-    final dark = widget.forceDark;
     final l10n = AppLocalizations.of(context);
-    final bg = dark
-        ? 'assets/images/splashscreen_dark.png'
-        : 'assets/images/splashscreen_white.png';
-    final ink = dark ? const Color(0xFFFAFAF9) : const Color(0xFF1C1917);
-    final fade = dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF);
+    const ink = Color(0xFF09090B);
+    const fade = Color(0xFFF5C435);
     final tagline = l10n.splashTagline;
 
     return Theme(
-      data: Theme.of(context).copyWith(
-        brightness: dark ? Brightness.dark : Brightness.light,
-      ),
+      data: Theme.of(context).copyWith(brightness: Brightness.light),
       child: Scaffold(
         backgroundColor: fade,
         body: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset(
-              bg,
-              fit: BoxFit.cover,
-              gaplessPlayback: true,
-              errorBuilder: (_, _, _) => const SizedBox.expand(),
-            ),
             // Konten atas (tombol + brand) dalam SafeArea.
             SafeArea(
               bottom: false,
@@ -416,79 +387,68 @@ class _SplashSponsorPreviewPageState extends State<_SplashSponsorPreviewPage>
                     opacity: _logoFade,
                     child: ScaleTransition(
                       scale: _logoScale,
-                      child: const BrandMark(size: kBrandMarkHeroSize),
+                      child: const BrandMark(
+                        size: kBrandMarkSplashSize,
+                        splash: true,
+                      ),
                     ),
                   ),
                   const Spacer(),
-                  // Cadangan tinggi footer overlay (gradasi + slot + tagline).
+                  // Cadangan tinggi footer overlay (slot + tagline).
                   const SizedBox(height: 280),
                 ],
               ),
             ),
-            // Gradasi kaki full-width (edge-to-edge); konten tetap ber-inset.
+            // Kaki full-width (edge-to-edge); konten tetap ber-inset.
             Positioned(
               left: 0,
               right: 0,
               bottom: 0,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      fade.withValues(alpha: 0),
-                      fade.withValues(alpha: 0.88),
-                      fade.withValues(alpha: 0.96),
-                    ],
-                    stops: const [0, 0.28, 1],
-                  ),
-                ),
-                child: SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 28, 16, 12),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SplashSponsorSlot(
-                          logos: widget.logos,
-                          dark: dark,
-                          logoBackground: widget.logoBackground,
-                        ),
-                        const Gap(8),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            TickerMode(
-                              enabled: true,
-                              child: FCircularProgress.loader(
-                                size: .sm,
-                                style: FCircularProgressStyleDelta.delta(
-                                  iconStyle: IconThemeDataDelta.delta(
-                                    color: ink.withValues(alpha: 0.85),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const Gap(10),
-                            Flexible(
-                              child: Text(
-                                tagline,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 28, 16, 12),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SplashSponsorSlot(
+                        logos: widget.logos,
+                        dark: false,
+                        logoBackground: widget.logoBackground,
+                      ),
+                      const Gap(8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TickerMode(
+                            enabled: true,
+                            child: FCircularProgress.loader(
+                              size: .sm,
+                              style: FCircularProgressStyleDelta.delta(
+                                iconStyle: IconThemeDataDelta.delta(
                                   color: ink.withValues(alpha: 0.85),
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  height: 1.2,
                                 ),
                               ),
                             ),
-                          ],
-                        ),
-                        const Gap(12),
-                      ],
-                    ),
+                          ),
+                          const Gap(10),
+                          Flexible(
+                            child: Text(
+                              tagline,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: ink.withValues(alpha: 0.85),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                height: 1.2,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const Gap(12),
+                    ],
                   ),
                 ),
               ),

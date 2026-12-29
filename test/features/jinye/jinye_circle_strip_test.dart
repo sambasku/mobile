@@ -83,6 +83,19 @@ void main() {
       expect(find.text('Jinye biak'), findsOneWidget);
       expect(find.text('Aku'), findsOneWidget);
       expect(find.byType(ListView), findsOneWidget);
+
+      const yellow = Color(0xFFF5C435);
+      final plus = find.byIcon(FLucideIcons.plus);
+      expect(plus, findsOneWidget);
+      final badge = tester.widget<DecoratedBox>(
+        find.ancestor(of: plus, matching: find.byType(DecoratedBox)).first,
+      );
+      expect((badge.decoration as BoxDecoration).color, yellow);
+      expect(
+        (badge.decoration as BoxDecoration).color,
+        isNot(const Color(0xFF16A34A)),
+      );
+      expect(tester.widget<Icon>(plus).color, const Color(0xFF18181B));
     },
   );
 
@@ -96,10 +109,10 @@ void main() {
     expect(find.byType(ListView), findsNothing);
   });
 
-  const unseenColor = Color(0xFFE8C256);
+  const unseenColor = Color(0xFFF5C435);
   for (final dark in const [false, true]) {
     testWidgets(
-      'cincin belum dilihat pakai emas logo (${dark ? 'gelap' : 'terang'})',
+      'cincin belum dilihat pakai kuning (${dark ? 'gelap' : 'terang'})',
       (tester) async {
         JinyeCircleItem item(String name, {required bool seen}) =>
             JinyeCircleItem(

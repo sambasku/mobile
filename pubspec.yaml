@@ -122,8 +122,9 @@ flutter_launcher_icons:
   ios: true
   remove_alpha_ios: true
   image_path: "assets/icons/logo.png"
-  adaptive_icon_foreground: "assets/icons/logo.png"
-  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/icons/logo_adaptive_foreground.png"
+  adaptive_icon_background: "#F5C435"
+  adaptive_icon_foreground_inset: 0
 
 flavorizr:
   app:
@@ -135,7 +136,7 @@ flavorizr:
     staging:
       app:
         name: "SambasKu Staging"
-        icon: "assets/icons/logo.staging.png"
+        icon: "assets/icons/logo.png"
       android:
         applicationId: "com.iamutaki.sambasku.staging"
         firebase:
@@ -248,3 +249,5 @@ flutter:
       fonts:
         - asset: assets/fonts/DMSans/DMSans-Medium.ttf
           weight: 500
+        - asset: assets/fonts/DMSans/DMSans-Bold.ttf
+          weight: 700

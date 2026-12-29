@@ -57,7 +57,7 @@ void main() {
     expect(shown.opacity, 1);
 
     final button = tester.widget<IconButton>(find.byType(IconButton));
-    expect(button.style?.backgroundColor?.resolve({}), const Color(0xFFF59E0B));
+    expect(button.style?.backgroundColor?.resolve({}), const Color(0xFFF5C435));
     expect(button.style?.foregroundColor?.resolve({}), const Color(0xFF18181B));
     expect(button.style?.shape?.resolve({}), const CircleBorder());
     final icon = tester.widget<Icon>(find.byIcon(FLucideIcons.arrowUp));

@@ -607,7 +607,7 @@ class _ReviewQueueTile extends ConsumerWidget with FTileMixin {
               padding: EdgeInsets.only(right: 8),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: Color(0xFFF59E0B),
+                  color: Color(0xFFF5C435),
                   shape: BoxShape.circle,
                 ),
                 child: SizedBox(width: 8, height: 8),

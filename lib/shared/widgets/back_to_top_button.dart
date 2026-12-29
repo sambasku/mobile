@@ -10,9 +10,9 @@ import '../../core/utils/use_show_back_to_top.dart';
 import '../../l10n/app_localizations.dart';
 import 'floating_overlay_icon_button.dart';
 
-/// Kuning sama dengan dot pending di profil (`#F59E0B`).
-/// Ikon zinc gelap: navy di atas amber terlihat kusam.
-const _brandGold = Color(0xFFF59E0B);
+/// Kuning brand, sama dengan dot pending di profil (`#F5C435`).
+/// Ikon zinc gelap supaya kontras di atas kuning.
+const _brandGold = Color(0xFFF5C435);
 const _iconOnGold = Color(0xFF18181B);
 
 /// Durasi animasi scroll ke atas (tap tombol).

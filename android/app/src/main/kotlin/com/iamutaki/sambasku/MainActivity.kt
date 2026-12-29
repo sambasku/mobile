@@ -3,6 +3,8 @@
 package com.iamutaki.sambasku
 
 import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -33,6 +35,7 @@ import java.io.FileInputStream
 class MainActivity : FlutterActivity() {
     private val channelName = "sambasku/share_video"
     private val photoPickerChannelName = "sambasku/android_photo_picker"
+    private val bejanjangLokChannelName = "sambasku/bejanjang_lok"
     private var transformer: Transformer? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -53,6 +56,24 @@ class MainActivity : FlutterActivity() {
                         Intent(MediaStore.ACTION_PICK_IMAGES)
                             .resolveActivity(packageManager) != null
                 result.success(supported)
+            }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, bejanjangLokChannelName)
+            .setMethodCallHandler { call, result ->
+                if (call.method != "open") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                val packPath = call.argument<String>("packPath")
+                val apiUrl = call.argument<String>("apiUrl").orEmpty()
+                val relayUrl = call.argument<String>("relayUrl").orEmpty()
+                val ticket = call.argument<String>("ticket").orEmpty()
+                if (packPath == null || !File(packPath).isFile) {
+                    result.error("pack_missing", "paket peta tidak ada", null)
+                    return@setMethodCallHandler
+                }
+                openBejanjangLok(packPath, apiUrl, relayUrl, ticket)
+                result.success(null)
             }
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
@@ -91,6 +112,28 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    // Orientasi sebelum game dibuka; null = tidak sedang menunggu game ditutup.
+    private var orientationBeforeGame: Int? = null
+
+    private fun openBejanjangLok(packPath: String, apiUrl: String, relayUrl: String, ticket: String) {
+        // Game selalu landscape. Kalau HP rebah saat game ditutup, sensor tidak
+        // memutar balik dan app ikut miring; kunci portrait sampai app tampil.
+        if (orientationBeforeGame == null &&
+            resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+        ) {
+            orientationBeforeGame = requestedOrientation
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
+        startActivity(BejanjangLokActivity.intent(this, packPath, apiUrl, relayUrl, ticket))
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val previous = orientationBeforeGame ?: return
+        orientationBeforeGame = null
+        Handler(Looper.getMainLooper()).postDelayed({ requestedOrientation = previous }, 1000)
     }
 
     private fun compose(

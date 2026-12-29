@@ -6,11 +6,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// Tier yang boleh tampil di splash (Perak tidak ikut).
-enum SplashSponsorTier {
-  emas,
-  intan,
-  mustika,
-}
+enum SplashSponsorTier { emas, intan, mustika }
 
 /// Rasio holder + aset logo.
 enum SplashSponsorLogoAspect {
@@ -43,7 +39,7 @@ class SplashSponsorLogo {
 
 /// Ukuran box: hierarki Mustika > Intan > Emas; rasio ikut [SplashSponsorLogoAspect].
 extension SplashSponsorTierSize on SplashSponsorTier {
-  /// Landscape ~5:3. Di bawah BrandMark splash (~248) supaya tidak menyaingi.
+  /// Landscape ~5:3. Di bawah BrandMark splash (~168) supaya tidak menyaingi.
   Size get boxSizeLandscape => switch (this) {
     .mustika => const Size(100, 60),
     .intan => const Size(68, 40),
@@ -123,9 +119,7 @@ class SplashSponsorSlot extends StatelessWidget {
     final orderedTiers = SplashSponsorTier.values.toList()
       ..sort((a, b) => a.sortRank.compareTo(b.sortRank));
 
-    final labelColor = dark
-        ? const Color(0xFFA8A29E)
-        : const Color(0xFF78716C);
+    final labelColor = dark ? const Color(0xFFA8A29E) : const Color(0xFF78716C);
     final holder = splashSponsorHolderColor(
       dark: dark,
       override: logoBackground,
@@ -338,11 +332,8 @@ class _SponsorLogoImage extends StatelessWidget {
       fit: BoxFit.contain,
       width: width,
       height: height,
-      placeholder: (_, _) => _LogoSkeleton(
-        width: width,
-        height: height,
-        base: holderColor,
-      ),
+      placeholder: (_, _) =>
+          _LogoSkeleton(width: width, height: height, base: holderColor),
       errorBuilder: (_, _, _) => _LogoSkeleton(
         width: width,
         height: height,
@@ -369,10 +360,7 @@ class _LogoSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bone = Color.alphaBlend(
-      Colors.black.withValues(alpha: 0.06),
-      base,
-    );
+    final bone = Color.alphaBlend(Colors.black.withValues(alpha: 0.06), base);
     final child = Container(
       width: width,
       height: height,
@@ -407,13 +395,7 @@ enum MockSplashImageRatio {
   mixed,
 }
 
-const _kTransparentPngNames = [
-  'alpha',
-  'beta',
-  'gamma',
-  'delta',
-  'epsilon',
-];
+const _kTransparentPngNames = ['alpha', 'beta', 'gamma', 'delta', 'epsilon'];
 
 /// Bangun list logo mock untuk DevTool (picsum atau PNG transparan lokal).
 List<SplashSponsorLogo> buildMockSplashSponsors({

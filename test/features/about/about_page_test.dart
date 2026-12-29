@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
+import 'package:sambasku_mobile/core/widgets/brand_logo.dart';
 import 'package:sambasku_mobile/features/about/presentation/pages/about_page.dart';
 import 'package:sambasku_mobile/flavors.dart';
 import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
@@ -43,12 +44,24 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Apa itu SambasKu?'), findsOneWidget);
-    expect(find.textContaining('belajar bahasa dan budaya Sambas'), findsOneWidget);
+    expect(
+      find.textContaining('belajar bahasa dan budaya Sambas'),
+      findsOneWidget,
+    );
     expect(find.text('Sponsor & Tim Kami'), findsNothing);
     expect(find.text('Kode Sumber & Organisasi'), findsOneWidget);
     expect(find.text('Buka di GitHub'), findsOneWidget);
     expect(find.text('Pustaka sumber terbuka'), findsOneWidget);
     expect(find.text('Lihat daftar pustaka'), findsOneWidget);
+
+    final clip = tester.getSize(
+      find.descendant(
+        of: find.byType(BrandMark),
+        matching: find.byType(ClipRRect),
+      ),
+    );
+    expect(clip.width, kBrandMarkHeroInnerSize);
+    expect(clip.height, kBrandMarkHeroInnerSize);
 
     expect(find.text('Cari kosakata'), findsNothing);
     expect(find.text('Bagikan kartu'), findsNothing);
@@ -73,9 +86,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(
-      _wrap(const SponsorshipTeamPage(showTeam: true)),
-    );
+    await tester.pumpWidget(_wrap(const SponsorshipTeamPage(showTeam: true)));
     await tester.pumpAndSettle();
 
     expect(find.text('Tim Kami'), findsWidgets);

@@ -15023,6 +15023,19 @@ class AppLocalizationsId extends AppLocalizations {
       'Asah kosakata Melayu Sambas lewat tebak kata dan teka-teki.';
 
   @override
+  String get bejanjangLokTitle => 'Bejanjang Lok!';
+
+  @override
+  String get bejanjangLokListSubtitle => 'Jelajah kampung Sambas dari atas';
+
+  @override
+  String get bejanjangLokUpdateFailed =>
+      'Peta belum bisa disiapkan. Coba lagi.';
+
+  @override
+  String get bejanjangLokOpening => 'Memuat data...';
+
+  @override
   String get permainanHeroSemantics =>
       'Ilustrasi dua anak bermain puzzle kata di kampung Sambas';
 
@@ -34527,6 +34540,19 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
   @override
   String get permainanHeroSubtitle =>
       'Asah kosakata Melayu Sambas lewat tebak kata dan teka-teki.';
+
+  @override
+  String get bejanjangLokTitle => 'Bejanjang Lok!';
+
+  @override
+  String get bejanjangLokListSubtitle => 'Jelajah kampung Sambas dari atas';
+
+  @override
+  String get bejanjangLokUpdateFailed =>
+      'Peta belum bisa disiapkan. Coba lagi.';
+
+  @override
+  String get bejanjangLokOpening => 'Memuat data...';
 
   @override
   String get permainanHeroSemantics =>

@@ -51,7 +51,7 @@ const _kUsahaMapPinImageId = 'wilayah-usaha-pin';
 
 /// Navy logo + kuning sama dengan dot pending di profil.
 const _kBrandNavy = '#102058';
-const _kBrandGold = '#F59E0B';
+const _kBrandGold = '#F5C435';
 
 /// Titik pin peta Wilayah (wisata atau usaha).
 typedef WilayahPin = ({String slug, String name, double lng, double lat});

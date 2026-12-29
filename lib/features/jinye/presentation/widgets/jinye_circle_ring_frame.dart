@@ -224,7 +224,7 @@ class JinyeCircleRingFrame extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: theme.colors.success,
+                    color: theme.colors.jinyeUnseen,
                     border: Border.all(
                       color: theme.colors.background,
                       width: 1.5,
@@ -233,10 +233,10 @@ class JinyeCircleRingFrame extends StatelessWidget {
                   child: SizedBox(
                     width: addBadgeSize,
                     height: addBadgeSize,
-                    child: Icon(
+                    child: const Icon(
                       FLucideIcons.plus,
                       size: 10,
-                      color: theme.colors.onSuccess,
+                      color: Color(0xFF18181B),
                     ),
                   ),
                 ),
