@@ -29,8 +29,12 @@ class LocalNotifications {
   static const _channelDescription = 'Notifikasi dari SambasKu';
 
   /// Sama dengan `default_notification_icon` FCM di AndroidManifest.
+  /// Silhouette putih maskot logo v2; status bar Android hanya memakai alpha.
   static const _androidIcon = 'ic_notification';
-  static const _accentColor = ui.Color(0xFF0F766E);
+
+  /// Logo v2 berwarna. Plugin hanya resolve resource `drawable`, bukan mipmap.
+  static const _androidLargeIcon = 'ic_notification_large';
+  static const _accentColor = ui.Color(0xFFF5C435);
   static const _ledColor = ui.Color(0xFFFFFFFF);
 
   static const _imageTimeout = Duration(seconds: 5);
@@ -183,6 +187,7 @@ class LocalNotifications {
         importance: Importance.high,
         priority: Priority.high,
         color: _accentColor,
+        largeIcon: const DrawableResourceAndroidBitmap(_androidLargeIcon),
         ticker: body.isEmpty ? title : body,
         visibility: NotificationVisibility.private,
         enableLights: true,

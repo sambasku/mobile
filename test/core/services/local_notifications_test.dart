@@ -56,7 +56,10 @@ void main() {
   tearDown(() {
     debugDefaultTargetPlatformOverride = null;
     messenger.setMockMethodCallHandler(_channel, null);
-    temp.deleteSync(recursive: true);
+    if (temp.existsSync()) {
+      Process.runSync('chmod', ['755', temp.path]);
+      temp.deleteSync(recursive: true);
+    }
   });
 
   void useAndroid() {
@@ -178,6 +181,11 @@ void main() {
       expect(jsonDecode(args['payload']! as String), {'type': 'word'});
       final android = args['platformSpecifics']! as Map;
       expect(android['channelId'], 'sambasku_notifications');
+      expect(android['colorRed'], 0xF5);
+      expect(android['colorGreen'], 0xC4);
+      expect(android['colorBlue'], 0x35);
+      expect(android['largeIcon'], 'ic_notification_large');
+      expect(android['largeIconBitmapSource'], 0);
       expect(android['style'], AndroidNotificationStyle.bigPicture.index);
       final style = android['styleInformation'] as Map;
       expect(style['bigPicture'], '${temp.path}/notification_5.png');
@@ -231,6 +239,29 @@ void main() {
       }
     });
 
+    test('hapus lampiran gagal tidak menggagalkan banner', () async {
+      useAndroid();
+      final image = await _png(4, 4);
+      reply = (call) {
+        if (call.method == 'show') {
+          Process.runSync('chmod', ['555', temp.path]);
+        }
+        return null;
+      };
+      await show(build(image: image));
+      Process.runSync('chmod', ['755', temp.path]);
+      expect(argsOf('show')['id'], 5);
+    });
+
+    test('native menolak banner teks: error dilempar ulang', () async {
+      useAndroid();
+      reply = (_) => throw PlatformException(code: 'x');
+      await expectLater(
+        build().show(id: 5, title: 'Judul', body: 'Isi', payload: {}),
+        throwsA(isA<PlatformException>()),
+      );
+    });
+
     test('native menolak gambar: diulang tanpa gambar', () async {
       useAndroid();
       final image = await _png(4, 4);
@@ -263,6 +294,7 @@ void main() {
     expect(jsonDecode(args['payload']! as String), {'type': 'word'});
     final android = args['platformSpecifics']! as Map;
     expect(android['channelId'], 'sambasku_notifications');
+    expect(android['largeIcon'], 'ic_notification_large');
     expect(android['scheduleMode'], 'inexactAllowWhileIdle');
   });
 
@@ -286,6 +318,27 @@ void main() {
     expect(await build().isAllowed(), isFalse);
     reply = (_) => true;
     expect(await build().isAllowed(), isTrue);
+    reply = (_) => null;
+    expect(await build().isAllowed(), isFalse);
+  });
+
+  test('isAllowed iOS mengikuti checkPermissions', () async {
+    useIos();
+    reply = (_) => {'isEnabled': true};
+    expect(await build().isAllowed(), isTrue);
+    reply = (_) => {'isEnabled': false};
+    expect(await build().isAllowed(), isFalse);
+    reply = (_) => null;
+    expect(await build().isAllowed(), isFalse);
+  });
+
+  test('konstruktor tanpa Dio tetap bisa init', () async {
+    useAndroid();
+    reply = (_) => true;
+    await LocalNotifications(
+      tempDirectory: () async => temp,
+    ).init(onTap: (_) {});
+    expect(argsOf('initialize')['defaultIcon'], 'ic_notification');
   });
 
   test('decodePayload aman untuk payload kosong atau rusak', () {
