@@ -7776,6 +7776,81 @@
   "@bejanjangLokOpening": {
     "description": "Teks overlay saat Bejanjang Lok sedang dibuka, tap diblokir"
   },
+  "bejanjangLokPackTitle": "Unduh peta dulu, ya",
+  "@bejanjangLokPackTitle": {
+    "description": "Judul sheet unduh peta Bejanjang Lok saat pertama main"
+  },
+  "bejanjangLokPackBody": "Cukup sekali. Setelah itu kamu bisa main kapan saja, termasuk saat offline.",
+  "@bejanjangLokPackBody": {
+    "description": "Isi sheet unduh peta Bejanjang Lok saat pertama main"
+  },
+  "bejanjangLokPackUpdateTitle": "Peta baru sudah siap",
+  "@bejanjangLokPackUpdateTitle": {
+    "description": "Judul sheet saat ada versi peta yang lebih baru"
+  },
+  "bejanjangLokPackUpdateBody": "Unduh sekarang, atau main dulu dengan peta yang sudah ada.",
+  "@bejanjangLokPackUpdateBody": {
+    "description": "Isi sheet saat ada versi peta yang lebih baru"
+  },
+  "bejanjangLokPackDownload": "Unduh",
+  "@bejanjangLokPackDownload": {
+    "description": "Tombol unduh peta selama ukurannya belum diketahui"
+  },
+  "bejanjangLokPackDownloadSize": "Unduh {size} MB",
+  "@bejanjangLokPackDownloadSize": {
+    "description": "Tombol unduh peta dengan ukuran, mis. Unduh 7,2 MB",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "bejanjangLokPackLater": "Nanti",
+  "@bejanjangLokPackLater": {
+    "description": "Tombol menunda unduh peta"
+  },
+  "bejanjangLokPackPlayNow": "Main dulu",
+  "@bejanjangLokPackPlayNow": {
+    "description": "Tombol main dengan peta lama tanpa memperbarui"
+  },
+  "bejanjangLokPackDownloading": "Mengunduh peta",
+  "@bejanjangLokPackDownloading": {
+    "description": "Judul sheet selama peta diunduh"
+  },
+  "bejanjangLokPackDownloadingBody": "Game langsung terbuka setelah selesai.",
+  "@bejanjangLokPackDownloadingBody": {
+    "description": "Isi sheet selama peta diunduh"
+  },
+  "bejanjangLokPackProgress": "{received} dari {total} MB",
+  "@bejanjangLokPackProgress": {
+    "description": "Progres unduh peta, mis. 3,6 dari 7,2 MB",
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "bejanjangLokPackVerifying": "Memeriksa peta...",
+  "@bejanjangLokPackVerifying": {
+    "description": "Teks progres saat unduhan selesai dan isi peta diperiksa"
+  },
+  "bejanjangLokPackFailedTitle": "Peta belum terunduh",
+  "@bejanjangLokPackFailedTitle": {
+    "description": "Judul sheet saat unduh peta gagal"
+  },
+  "bejanjangLokPackOffline": "Koneksi internet terputus. Cek jaringan kamu, lalu coba lagi.",
+  "@bejanjangLokPackOffline": {},
+  "bejanjangLokPackStorage": "Ruang penyimpanan kamu tidak cukup. Kosongkan sedikit ruang, lalu coba lagi.",
+  "@bejanjangLokPackStorage": {},
+  "bejanjangLokPackCorrupt": "Berkas peta rusak saat diunduh. Coba unduh lagi.",
+  "@bejanjangLokPackCorrupt": {},
+  "bejanjangLokPackOutdated": "Peta ini butuh SambasKu versi terbaru. Perbarui aplikasi kamu dulu.",
+  "@bejanjangLokPackOutdated": {},
+  "bejanjangLokPackUnavailable": "Peta belum tersedia di server. Coba lagi nanti.",
+  "@bejanjangLokPackUnavailable": {},
   "permainanHeroSemantics": "Ilustrasi dua anak bermain puzzle kata di kampung Sambas",
   "@permainanHeroSemantics": {
     "description": "Label semantics gambar hero hub Permainan"

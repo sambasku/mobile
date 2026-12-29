@@ -26491,6 +26491,114 @@ abstract class AppLocalizations {
   /// **'Memuat data...'**
   String get bejanjangLokOpening;
 
+  /// Judul sheet unduh peta Bejanjang Lok saat pertama main
+  ///
+  /// In id, this message translates to:
+  /// **'Unduh peta dulu, ya'**
+  String get bejanjangLokPackTitle;
+
+  /// Isi sheet unduh peta Bejanjang Lok saat pertama main
+  ///
+  /// In id, this message translates to:
+  /// **'Cukup sekali. Setelah itu kamu bisa main kapan saja, termasuk saat offline.'**
+  String get bejanjangLokPackBody;
+
+  /// Judul sheet saat ada versi peta yang lebih baru
+  ///
+  /// In id, this message translates to:
+  /// **'Peta baru sudah siap'**
+  String get bejanjangLokPackUpdateTitle;
+
+  /// Isi sheet saat ada versi peta yang lebih baru
+  ///
+  /// In id, this message translates to:
+  /// **'Unduh sekarang, atau main dulu dengan peta yang sudah ada.'**
+  String get bejanjangLokPackUpdateBody;
+
+  /// Tombol unduh peta selama ukurannya belum diketahui
+  ///
+  /// In id, this message translates to:
+  /// **'Unduh'**
+  String get bejanjangLokPackDownload;
+
+  /// Tombol unduh peta dengan ukuran, mis. Unduh 7,2 MB
+  ///
+  /// In id, this message translates to:
+  /// **'Unduh {size} MB'**
+  String bejanjangLokPackDownloadSize(String size);
+
+  /// Tombol menunda unduh peta
+  ///
+  /// In id, this message translates to:
+  /// **'Nanti'**
+  String get bejanjangLokPackLater;
+
+  /// Tombol main dengan peta lama tanpa memperbarui
+  ///
+  /// In id, this message translates to:
+  /// **'Main dulu'**
+  String get bejanjangLokPackPlayNow;
+
+  /// Judul sheet selama peta diunduh
+  ///
+  /// In id, this message translates to:
+  /// **'Mengunduh peta'**
+  String get bejanjangLokPackDownloading;
+
+  /// Isi sheet selama peta diunduh
+  ///
+  /// In id, this message translates to:
+  /// **'Game langsung terbuka setelah selesai.'**
+  String get bejanjangLokPackDownloadingBody;
+
+  /// Progres unduh peta, mis. 3,6 dari 7,2 MB
+  ///
+  /// In id, this message translates to:
+  /// **'{received} dari {total} MB'**
+  String bejanjangLokPackProgress(String received, String total);
+
+  /// Teks progres saat unduhan selesai dan isi peta diperiksa
+  ///
+  /// In id, this message translates to:
+  /// **'Memeriksa peta...'**
+  String get bejanjangLokPackVerifying;
+
+  /// Judul sheet saat unduh peta gagal
+  ///
+  /// In id, this message translates to:
+  /// **'Peta belum terunduh'**
+  String get bejanjangLokPackFailedTitle;
+
+  /// No description provided for @bejanjangLokPackOffline.
+  ///
+  /// In id, this message translates to:
+  /// **'Koneksi internet terputus. Cek jaringan kamu, lalu coba lagi.'**
+  String get bejanjangLokPackOffline;
+
+  /// No description provided for @bejanjangLokPackStorage.
+  ///
+  /// In id, this message translates to:
+  /// **'Ruang penyimpanan kamu tidak cukup. Kosongkan sedikit ruang, lalu coba lagi.'**
+  String get bejanjangLokPackStorage;
+
+  /// No description provided for @bejanjangLokPackCorrupt.
+  ///
+  /// In id, this message translates to:
+  /// **'Berkas peta rusak saat diunduh. Coba unduh lagi.'**
+  String get bejanjangLokPackCorrupt;
+
+  /// No description provided for @bejanjangLokPackOutdated.
+  ///
+  /// In id, this message translates to:
+  /// **'Peta ini butuh SambasKu versi terbaru. Perbarui aplikasi kamu dulu.'**
+  String get bejanjangLokPackOutdated;
+
+  /// No description provided for @bejanjangLokPackUnavailable.
+  ///
+  /// In id, this message translates to:
+  /// **'Peta belum tersedia di server. Coba lagi nanti.'**
+  String get bejanjangLokPackUnavailable;
+
   /// Label semantics gambar hero hub Permainan
   ///
   /// In id, this message translates to:

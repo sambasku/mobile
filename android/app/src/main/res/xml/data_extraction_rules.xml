@@ -2,12 +2,15 @@
 <!-- Android 12+ (API 31): cloud backup + device transfer.
      Domain "file" = Context.getFilesDir() = path_provider
      getApplicationSupportDirectory. Exclude picked_files
-     (foto/file pilihan user di file_persist_helper.dart). -->
+     (foto/file pilihan user di file_persist_helper.dart) dan
+     bejanjang_lok (peta game, bisa diunduh lagi). -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="picked_files" />
+        <exclude domain="file" path="bejanjang_lok" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="picked_files" />
+        <exclude domain="file" path="bejanjang_lok" />
     </device-transfer>
 </data-extraction-rules>

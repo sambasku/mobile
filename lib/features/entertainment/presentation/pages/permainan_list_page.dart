@@ -12,6 +12,8 @@ import '../../../../shared/utils/error_bottom_sheet.dart';
 import '../../../../shared/widgets/cover_hero.dart';
 import '../../../../shared/widgets/profile_hero_shell.dart';
 import '../../../bejanjang_lok/bejanjang_lok_launcher.dart';
+import '../../../bejanjang_lok/bejanjang_lok_pack.dart';
+import '../../../bejanjang_lok/bejanjang_lok_pack_sheet.dart';
 import '../../../user_profile/presentation/widgets/profile_activity_section.dart'
     show ProfileBarClearanceHeader;
 
@@ -93,6 +95,7 @@ class PermainanListPage extends StatefulWidget {
 
 class _PermainanListPageState extends State<PermainanListPage>
     with WidgetsBindingObserver {
+  final _packStore = BejanjangLokPackStore();
   var _openingGame = false;
   var _awaitingGameReturn = false;
 
@@ -125,8 +128,13 @@ class _PermainanListPageState extends State<PermainanListPage>
     }
     if (!BejanjangLokLauncher.listedInHub || _openingGame) return;
     setState(() => _openingGame = true);
-    unawaited(AnalyticsService.instance.logBejanjangLokOpen());
-    final opened = await BejanjangLokLauncher.open();
+    unawaited(AnalyticsService.instance.logBejanjangLokOpen(city: _packStore.city));
+    final pack = await _preparePack();
+    if (!mounted || pack == null) return;
+    final opened = await BejanjangLokLauncher.open(
+      pack,
+      city: _packStore.city,
+    );
     if (!mounted) return;
     if (!opened) {
       setState(() => _openingGame = false);
@@ -146,6 +154,25 @@ class _PermainanListPageState extends State<PermainanListPage>
         setState(() => _openingGame = false);
       }),
     );
+  }
+
+  /// Path paket peta di perangkat. Belum ada, atau ada versi baru: tawarkan
+  /// unduhan dulu. Null = pengguna batal.
+  Future<String?> _preparePack() async {
+    final (:path, :update) = await _packStore.check(
+      canUpdate: !BejanjangLokLauncher.engineRunning,
+    );
+    if (path != null && update == null) return path;
+    if (!mounted) return null;
+    setState(() => _openingGame = false);
+    final pack = await showBejanjangLokPackSheet(
+      context,
+      store: _packStore,
+      installed: path,
+      update: update,
+    );
+    if (mounted && pack != null) setState(() => _openingGame = true);
+    return pack;
   }
 
   @override

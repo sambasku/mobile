@@ -15036,6 +15036,72 @@ class AppLocalizationsId extends AppLocalizations {
   String get bejanjangLokOpening => 'Memuat data...';
 
   @override
+  String get bejanjangLokPackTitle => 'Unduh peta dulu, ya';
+
+  @override
+  String get bejanjangLokPackBody =>
+      'Cukup sekali. Setelah itu kamu bisa main kapan saja, termasuk saat offline.';
+
+  @override
+  String get bejanjangLokPackUpdateTitle => 'Peta baru sudah siap';
+
+  @override
+  String get bejanjangLokPackUpdateBody =>
+      'Unduh sekarang, atau main dulu dengan peta yang sudah ada.';
+
+  @override
+  String get bejanjangLokPackDownload => 'Unduh';
+
+  @override
+  String bejanjangLokPackDownloadSize(String size) {
+    return 'Unduh $size MB';
+  }
+
+  @override
+  String get bejanjangLokPackLater => 'Nanti';
+
+  @override
+  String get bejanjangLokPackPlayNow => 'Main dulu';
+
+  @override
+  String get bejanjangLokPackDownloading => 'Mengunduh peta';
+
+  @override
+  String get bejanjangLokPackDownloadingBody =>
+      'Game langsung terbuka setelah selesai.';
+
+  @override
+  String bejanjangLokPackProgress(String received, String total) {
+    return '$received dari $total MB';
+  }
+
+  @override
+  String get bejanjangLokPackVerifying => 'Memeriksa peta...';
+
+  @override
+  String get bejanjangLokPackFailedTitle => 'Peta belum terunduh';
+
+  @override
+  String get bejanjangLokPackOffline =>
+      'Koneksi internet terputus. Cek jaringan kamu, lalu coba lagi.';
+
+  @override
+  String get bejanjangLokPackStorage =>
+      'Ruang penyimpanan kamu tidak cukup. Kosongkan sedikit ruang, lalu coba lagi.';
+
+  @override
+  String get bejanjangLokPackCorrupt =>
+      'Berkas peta rusak saat diunduh. Coba unduh lagi.';
+
+  @override
+  String get bejanjangLokPackOutdated =>
+      'Peta ini butuh SambasKu versi terbaru. Perbarui aplikasi kamu dulu.';
+
+  @override
+  String get bejanjangLokPackUnavailable =>
+      'Peta belum tersedia di server. Coba lagi nanti.';
+
+  @override
   String get permainanHeroSemantics =>
       'Ilustrasi dua anak bermain puzzle kata di kampung Sambas';
 
@@ -34553,6 +34619,72 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get bejanjangLokOpening => 'Memuat data...';
+
+  @override
+  String get bejanjangLokPackTitle => 'Unduh peta dulu, ya';
+
+  @override
+  String get bejanjangLokPackBody =>
+      'Cukup sekali. Setelah itu kamu bisa main kapan saja, termasuk saat offline.';
+
+  @override
+  String get bejanjangLokPackUpdateTitle => 'Peta baru sudah siap';
+
+  @override
+  String get bejanjangLokPackUpdateBody =>
+      'Unduh sekarang, atau main dulu dengan peta yang sudah ada.';
+
+  @override
+  String get bejanjangLokPackDownload => 'Unduh';
+
+  @override
+  String bejanjangLokPackDownloadSize(String size) {
+    return 'Unduh $size MB';
+  }
+
+  @override
+  String get bejanjangLokPackLater => 'Nanti';
+
+  @override
+  String get bejanjangLokPackPlayNow => 'Main dulu';
+
+  @override
+  String get bejanjangLokPackDownloading => 'Mengunduh peta';
+
+  @override
+  String get bejanjangLokPackDownloadingBody =>
+      'Game langsung terbuka setelah selesai.';
+
+  @override
+  String bejanjangLokPackProgress(String received, String total) {
+    return '$received dari $total MB';
+  }
+
+  @override
+  String get bejanjangLokPackVerifying => 'Memeriksa peta...';
+
+  @override
+  String get bejanjangLokPackFailedTitle => 'Peta belum terunduh';
+
+  @override
+  String get bejanjangLokPackOffline =>
+      'Koneksi internet terputus. Cek jaringan kamu, lalu coba lagi.';
+
+  @override
+  String get bejanjangLokPackStorage =>
+      'Ruang penyimpanan kamu tidak cukup. Kosongkan sedikit ruang, lalu coba lagi.';
+
+  @override
+  String get bejanjangLokPackCorrupt =>
+      'Berkas peta rusak saat diunduh. Coba unduh lagi.';
+
+  @override
+  String get bejanjangLokPackOutdated =>
+      'Peta ini butuh SambasKu versi terbaru. Perbarui aplikasi kamu dulu.';
+
+  @override
+  String get bejanjangLokPackUnavailable =>
+      'Peta belum tersedia di server. Coba lagi nanti.';
 
   @override
   String get permainanHeroSemantics =>

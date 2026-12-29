@@ -240,6 +240,7 @@
 				97C146EB1CF9000F007C117D /* Frameworks */,
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
+				B3A1C0DE2F1D4E5A00C0B001 /* Embed Bejanjang Lok */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 				996DDDA058BFE350B1C15322 /* Copy Firebase config per flavor */,
 				74F618640306F66C887AA475 /* [CP] Embed Pods Frameworks */,
@@ -410,6 +411,21 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "set -e\ncase \"$CONFIGURATION\" in\n  *-staging) FLAVOR=staging ;;\n  *-production) FLAVOR=production ;;\n  *)\n    echo \"error: GoogleService-Info.plist tidak tersedia untuk configuration '$CONFIGURATION'. Build lewat scheme staging atau production.\" >&2\n    exit 1\n    ;;\nesac\nSRC=\"${SRCROOT}/config/${FLAVOR}/GoogleService-Info.plist\"\nif [ ! -f \"$SRC\" ]; then\n  echo \"error: $SRC tidak ditemukan\" >&2\n  exit 1\nfi\ncp \"$SRC\" \"${BUILT_PRODUCTS_DIR}/${PRODUCT_NAME}.app/GoogleService-Info.plist\"\n";
+		};
+		B3A1C0DE2F1D4E5A00C0B001 /* Embed Bejanjang Lok */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Embed Bejanjang Lok";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -e\n# Mesin Bejanjang Lok ikut di semua flavor; menunya disaring di Dart (listedInHub).\n# Hanya iPhone asli (tidak ada versi simulator).\n[ \"$PLATFORM_NAME\" = iphoneos ] || exit 0\nSRC=\"$SRCROOT/../../asset-3d/dev/godot/build/ios_fw/BejanjangLok.framework\"\nDST=\"$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH\"\nif [ ! -d \"$SRC\" ]; then\n  echo \"warning: BejanjangLok.framework belum dibangun, game tidak ikut di build ini. Jalankan asset-3d/dev/godot/ios/build.sh asset-3d/dev/godot/build/ios_fw\"\n  exit 0\nfi\nmkdir -p \"$DST\"\nrsync -a --delete \"$SRC\" \"$DST/\"\nif [ \"${CODE_SIGNING_ALLOWED:-NO}\" != NO ] && [ -n \"${EXPANDED_CODE_SIGN_IDENTITY:-}\" ]; then\n  codesign --force --sign \"$EXPANDED_CODE_SIGN_IDENTITY\" \"$DST/BejanjangLok.framework\"\nfi\n";
 		};
 		EE9AE813F2D42D69FACDE96D /* [CP] Check Pods Manifest.lock */ = {
 			isa = PBXShellScriptBuildPhase;

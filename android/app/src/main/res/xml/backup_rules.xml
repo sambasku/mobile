@@ -4,4 +4,6 @@
      Mirror exclude di data_extraction_rules.xml. -->
 <full-backup-content>
     <exclude domain="file" path="picked_files" />
+    <!-- Peta Bejanjang Lok: bisa diunduh lagi. -->
+    <exclude domain="file" path="bejanjang_lok" />
 </full-backup-content>

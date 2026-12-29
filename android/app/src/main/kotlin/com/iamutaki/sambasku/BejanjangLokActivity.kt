@@ -34,6 +34,7 @@ class BejanjangLokActivity : GodotActivity() {
     companion object {
         fun intent(
             context: Context,
+            city: String,
             packPath: String,
             apiUrl: String,
             relayUrl: String,
@@ -45,6 +46,7 @@ class BejanjangLokActivity : GodotActivity() {
                     "--main-pack",
                     "res://bejanjang_boot.pck",
                     "--",
+                    "--city=$city",
                     "--pack=$packPath",
                     "--api=$apiUrl",
                     "--relay=$relayUrl",

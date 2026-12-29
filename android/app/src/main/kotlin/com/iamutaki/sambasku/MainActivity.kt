@@ -64,15 +64,16 @@ class MainActivity : FlutterActivity() {
                     result.notImplemented()
                     return@setMethodCallHandler
                 }
+                val city = call.argument<String>("city")
                 val packPath = call.argument<String>("packPath")
                 val apiUrl = call.argument<String>("apiUrl").orEmpty()
                 val relayUrl = call.argument<String>("relayUrl").orEmpty()
                 val ticket = call.argument<String>("ticket").orEmpty()
-                if (packPath == null || !File(packPath).isFile) {
+                if (city == null || packPath == null || !File(packPath).isFile) {
                     result.error("pack_missing", "paket peta tidak ada", null)
                     return@setMethodCallHandler
                 }
-                openBejanjangLok(packPath, apiUrl, relayUrl, ticket)
+                openBejanjangLok(city, packPath, apiUrl, relayUrl, ticket)
                 result.success(null)
             }
 
@@ -117,7 +118,13 @@ class MainActivity : FlutterActivity() {
     // Orientasi sebelum game dibuka; null = tidak sedang menunggu game ditutup.
     private var orientationBeforeGame: Int? = null
 
-    private fun openBejanjangLok(packPath: String, apiUrl: String, relayUrl: String, ticket: String) {
+    private fun openBejanjangLok(
+        city: String,
+        packPath: String,
+        apiUrl: String,
+        relayUrl: String,
+        ticket: String,
+    ) {
         // Game selalu landscape. Kalau HP rebah saat game ditutup, sensor tidak
         // memutar balik dan app ikut miring; kunci portrait sampai app tampil.
         if (orientationBeforeGame == null &&
@@ -126,7 +133,7 @@ class MainActivity : FlutterActivity() {
             orientationBeforeGame = requestedOrientation
             requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
-        startActivity(BejanjangLokActivity.intent(this, packPath, apiUrl, relayUrl, ticket))
+        startActivity(BejanjangLokActivity.intent(this, city, packPath, apiUrl, relayUrl, ticket))
     }
 
     override fun onResume() {

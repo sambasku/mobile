@@ -39,6 +39,7 @@ import FirebaseMessaging
     let failed = FlutterError(code: "open_failed", message: nil, details: nil)
     let args = call.arguments as? [String: Any]
     guard
+      let city = args?["city"] as? String,
       let pack = args?["packPath"] as? String,
       FileManager.default.fileExists(atPath: pack),
       let scene = UIApplication.shared.connectedScenes
@@ -53,6 +54,7 @@ import FirebaseMessaging
       let opened = game.perform(
         NSSelectorFromString("open:"),
         with: [
+          "city": city,
           "pack": pack,
           "api": (args?["apiUrl"] as? String) ?? "",
           "relay": (args?["relayUrl"] as? String) ?? "",
@@ -62,6 +64,11 @@ import FirebaseMessaging
       )?.takeUnretainedValue() as? NSNumber,
       opened.boolValue
     else { return result(failed) }
+    // Peta bisa diunduh lagi, jadi tidak perlu memenuhi backup iCloud.
+    var packFolder = URL(fileURLWithPath: pack).deletingLastPathComponent()
+    var values = URLResourceValues()
+    values.isExcludedFromBackup = true
+    try? packFolder.setResourceValues(values)
     result(nil)
   }
 

@@ -299,6 +299,9 @@ abstract final class AnalyticsEvents {
   static const permainanListOpen = 'permainan_list_open';
   static const bejanjangLokOpen = 'bejanjang_lok_open';
   static const bejanjangLokOnline = 'bejanjang_lok_online';
+  static const bejanjangLokDownloadStart = 'bejanjang_lok_download_start';
+  static const bejanjangLokDownloadDone = 'bejanjang_lok_download_done';
+  static const bejanjangLokDownloadFail = 'bejanjang_lok_download_fail';
   static const placeListOpen = 'place_list_open';
   static const cuisineListOpen = 'cuisine_list_open';
   static const pinsOpen = 'pins_open';
@@ -1184,9 +1187,25 @@ class AnalyticsService {
 
   Future<void> logPermainanListOpen() => log(AnalyticsEvents.permainanListOpen);
 
-  Future<void> logBejanjangLokOpen() => log(AnalyticsEvents.bejanjangLokOpen);
+  Future<void> logBejanjangLokOpen({required String city}) =>
+      log(AnalyticsEvents.bejanjangLokOpen, params: {'city': city});
 
-  Future<void> logBejanjangLokOnline() => log(AnalyticsEvents.bejanjangLokOnline);
+  Future<void> logBejanjangLokOnline({required String city}) =>
+      log(AnalyticsEvents.bejanjangLokOnline, params: {'city': city});
+
+  Future<void> logBejanjangLokDownloadStart({required String city}) =>
+      log(AnalyticsEvents.bejanjangLokDownloadStart, params: {'city': city});
+
+  Future<void> logBejanjangLokDownloadDone({required String city}) =>
+      log(AnalyticsEvents.bejanjangLokDownloadDone, params: {'city': city});
+
+  Future<void> logBejanjangLokDownloadFail({
+    required String city,
+    required String reason,
+  }) => log(
+    AnalyticsEvents.bejanjangLokDownloadFail,
+    params: {'city': city, 'reason': reason},
+  );
 
   Future<void> logGameSoundToggle({
     required String game,
