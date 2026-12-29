@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -202,6 +204,18 @@ void main() {
     );
 
     await _finishSplashBootstrap(tester);
+  });
+
+  test('native splash Android 13+ selalu menampilkan logo', () {
+    for (final dir in ['values-v31', 'values-night-v31']) {
+      final xml = File('android/app/src/main/res/$dir/styles.xml')
+          .readAsStringSync();
+      expect(
+        xml,
+        matches(RegExp('windowSplashScreenBehavior"[^>]*>icon_preferred<')),
+        reason: dir,
+      );
+    }
   });
 
   testWidgets('reduce motion: logo langsung selesai, tanpa gradasi', (

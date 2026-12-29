@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -38,6 +39,12 @@ Future<int> _darkNear(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() async {
+    final loader = FontLoader(AppFonts.dmSansFamily)
+      ..addFont(rootBundle.load('assets/fonts/DMSans/DMSans-Black.ttf'));
+    await loader.load();
+  });
 
   testWidgets('BrandMark login memakai SVG v2', (tester) async {
     await tester.pumpWidget(
@@ -157,6 +164,39 @@ void main() {
       await _darkNear(image, bytes, svgX: 767, svgY: 517, canvas: canvas),
       greaterThan(0),
     );
+  });
+
+  test('logo adaptive foreground muat di zona aman 66/108', () async {
+    final data = await rootBundle.load(kBrandMarkAdaptiveForegroundAsset);
+    final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+    final frame = await codec.getNextFrame();
+    final image = frame.image;
+    expect(image.width, 1024);
+    expect(image.height, 1024);
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+    expect(bytes, isNotNull);
+    const cx = 1023 / 2;
+    const cy = 1023 / 2;
+    const safeR = 1024 * 33 / 108;
+    var maxD = 0.0;
+    for (var y = 0; y < image.height; y++) {
+      for (var x = 0; x < image.width; x++) {
+        final i = (y * image.width + x) * 4;
+        final r = bytes!.getUint8(i);
+        final g = bytes.getUint8(i + 1);
+        final b = bytes.getUint8(i + 2);
+        final gold =
+            (r - 245).abs() <= 18 &&
+            (g - 196).abs() <= 18 &&
+            (b - 53).abs() <= 18;
+        if (gold) continue;
+        final d = math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
+        if (d > maxD) maxD = d;
+      }
+    }
+    expect(maxD, lessThanOrEqualTo(safeR));
+    // Jangan kekecilan: maskot mengisi hampir seluruh zona aman.
+    expect(maxD, greaterThan(safeR * 0.97));
   });
 
   test('logo android12 muat di lingkaran aman 768', () async {
@@ -301,8 +341,8 @@ void main() {
     expect(find.text('SambasKu'), findsOneWidget);
     final light = tester.widget<Text>(find.text('SambasKu'));
     expect(light.style!.fontFamily, AppFonts.dmSansFamily);
-    expect(light.style!.fontWeight, FontWeight.w700);
-    expect(light.style!.fontSize, 28);
+    expect(light.style!.fontWeight, FontWeight.w900);
+    expect(light.style!.fontSize, 26);
     expect(
       light.style!.color,
       foruiPalettes['zinc']!.light.touch.colors.foreground,
@@ -317,11 +357,79 @@ void main() {
     );
     await tester.pump();
     final dark = tester.widget<Text>(find.text('SambasKu'));
+    expect(dark.style!.fontWeight, FontWeight.w900);
+    expect(dark.style!.fontSize, 26);
     expect(
       dark.style!.color,
       foruiPalettes['zinc']!.dark.touch.colors.foreground,
     );
     expect(find.byType(BetaBadge), findsOneWidget);
+  });
+
+  testWidgets('BrandWordmark mengecil di ruang sempit, tidak overflow', (
+    tester,
+  ) async {
+    F.appFlavor = Flavor.staging;
+    await tester.pumpWidget(
+      _wordmarkApp(
+        brightness: Brightness.light,
+        child: const MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: SizedBox(width: 150, child: BrandWordmark()),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(BetaBadge), findsOneWidget);
+    expect(
+      tester.getRect(find.byType(BetaBadge)).right,
+      lessThanOrEqualTo(150),
+    );
+  });
+
+  testWidgets('badge BETA di atas huruf u, tidak menabrak K', (tester) async {
+    F.appFlavor = Flavor.staging;
+    // 26 = AppBar, 18 = sidebar landscape.
+    for (final (height, scale) in [
+      (26.0, 0.9),
+      (26.0, 1.0),
+      (26.0, 1.3),
+      (18.0, 0.9),
+      (18.0, 1.0),
+      (18.0, 1.3),
+    ]) {
+      await tester.pumpWidget(
+        _wordmarkApp(
+          brightness: Brightness.light,
+          child: Center(
+            child: MediaQuery(
+              data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+              child: BrandWordmark(height: height),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      final text = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.text('SambasKu'),
+          matching: find.byType(RichText),
+        ),
+      );
+      final u = text
+          .getBoxesForSelection(
+            const TextSelection(baseOffset: 7, extentOffset: 8),
+          )
+          .single
+          .toRect()
+          .shift(text.localToGlobal(Offset.zero));
+      final badge = tester.getRect(find.byType(BetaBadge));
+      expect(badge.left, inInclusiveRange(u.left, u.center.dx));
+      // Puncak u: baseline 0.762em dikurangi x-height ~0.5em.
+      final uTop = text.localToGlobal(Offset.zero).dy + 0.26 * height * scale;
+      expect(badge.bottom, lessThan(uTop));
+    }
   });
 
   testWidgets('BrandWordmark production tanpa badge', (tester) async {
@@ -335,6 +443,7 @@ void main() {
     await tester.pump();
     final wordmark = tester.widget<Text>(find.text('SambasKu'));
     expect(wordmark.style!.fontSize, 18);
+    expect(wordmark.style!.fontWeight, FontWeight.w900);
     expect(find.byType(BetaBadge), findsNothing);
   });
 }

@@ -31,7 +31,15 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+/android/build/
+/packages/*/build/
 /coverage/
+
+# Shader hasil generate flutter_scene (paketnya sudah tidak dipakai)
+/flutter_scene_generated/
+
+# Jurnal pemulihan editor ARB Toucan
+.toucan/
 
 # Symbolication related
 app.*.symbols

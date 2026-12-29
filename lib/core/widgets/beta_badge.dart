@@ -11,17 +11,17 @@ class BetaBadge extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.destructive,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(3),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 1.5),
         child: Text(
           'BETA',
           style: context.theme.typography.body.xs.copyWith(
-            fontSize: 9,
+            fontSize: 7,
             height: 1,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.5,
+            letterSpacing: 0.4,
             color: colors.destructiveForeground,
           ),
         ),

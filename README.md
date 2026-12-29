@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="logo.png" alt="SambasKu" width="320" />
+  <img src="sambasku-v2.svg" alt="SambasKu" width="160" />
 </p>
 
 # SambasKu Mobile

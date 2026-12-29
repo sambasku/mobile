@@ -251,3 +251,5 @@ flutter:
           weight: 500
         - asset: assets/fonts/DMSans/DMSans-Bold.ttf
           weight: 700
+        - asset: assets/fonts/DMSans/DMSans-Black.ttf
+          weight: 900

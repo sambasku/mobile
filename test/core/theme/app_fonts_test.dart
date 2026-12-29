@@ -33,7 +33,7 @@ void main() {
       AppFonts.outfitFamily: {'700'},
       AppFonts.plusJakartaSansFamily: {'500'},
       AppFonts.sourceSans3Family: {'500'},
-      AppFonts.dmSansFamily: {'500', '700'},
+      AppFonts.dmSansFamily: {'500', '700', '900'},
     };
     for (final MapEntry(key: family, value: weights) in expected.entries) {
       expect(faces[family], weights, reason: family);

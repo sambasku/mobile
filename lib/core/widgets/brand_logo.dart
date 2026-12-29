@@ -9,6 +9,8 @@ import 'beta_badge.dart';
 const kBrandMarkAsset = 'assets/icons/logo.png';
 const kBrandMarkSvgAsset = 'assets/svg/sambasku_v2.svg';
 const kBrandMarkAndroid12Asset = 'assets/icons/logo_android12.png';
+const kBrandMarkAdaptiveForegroundAsset =
+    'assets/icons/logo_adaptive_foreground.png';
 
 /// Slot BrandMark hero (login, onboarding, about).
 const kBrandMarkHeroSize = 248.0;
@@ -131,10 +133,11 @@ class BrandLogo extends StatelessWidget {
   }
 }
 
-/// Wordmark teks `SambasKu`, DM Sans Bold.
+/// Wordmark teks `SambasKu`, DM Sans Black (wght 900, opsz 40).
+/// Mengecil kalau ruang sempit atau teks sistem besar.
 /// Warna ikut token tema `foreground`. App bar tab Home.
 class BrandWordmark extends StatelessWidget {
-  const BrandWordmark({super.key, this.height = 28, this.showBetaBadge = true});
+  const BrandWordmark({super.key, this.height = 26, this.showBetaBadge = true});
 
   final double height;
 
@@ -143,21 +146,38 @@ class BrandWordmark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
     final wordmark = Text(
       'SambasKu',
       maxLines: 1,
-      overflow: TextOverflow.ellipsis,
       style: AppFonts.dmSans(
         fontSize: height,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w900,
         height: 1,
       ).copyWith(color: context.theme.colors.foreground),
     );
-    if (!showBetaBadge || !F.isBeta) return wordmark;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [wordmark, const SizedBox(width: 4), const BetaBadge()],
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: !showBetaBadge || !F.isBeta
+          ? wordmark
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                wordmark,
+                // Di atas huruf u: mundur selebar u (0.57 em), lalu naik
+                // sampai alas badge (7sp + padding 3) 1px di atas puncak u
+                // (0.26 em dari atas teks). Angka em dari DM Sans Black.
+                Transform.translate(
+                  offset: Offset(
+                    -0.57 * scaler.scale(height),
+                    0.26 * scaler.scale(height) - scaler.scale(7) - 4,
+                  ),
+                  child: const BetaBadge(),
+                ),
+              ],
+            ),
     );
   }
 }

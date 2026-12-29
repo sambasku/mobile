@@ -54,12 +54,8 @@ class ShellSidebar extends ConsumerWidget {
             // Spacing default 0; pastikan tidak ada jarak di kiri tombol.
             actionSpacing: 0,
           ),
-          // Sidebar 256: wordmark kecil tanpa badge Beta, menyusut bila sesak.
-          title: const FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: BrandWordmark(height: 18, showBetaBadge: false),
-          ),
+          // Sidebar 256: wordmark kecil, menyusut sendiri bila sesak.
+          title: const BrandWordmark(height: 18),
           suffixes: [_ActionsMenu(currentIndex: currentIndex)],
         ),
       ),

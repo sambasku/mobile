@@ -13,6 +13,7 @@ import 'package:sambasku_mobile/app.dart';
 import 'package:sambasku_mobile/core/router/app_router.dart';
 import 'package:sambasku_mobile/core/services/analytics_service.dart';
 import 'package:sambasku_mobile/core/theme/forui_palette_controller.dart';
+import 'package:sambasku_mobile/core/widgets/beta_badge.dart';
 import 'package:sambasku_mobile/core/widgets/brand_logo.dart';
 import 'package:sambasku_mobile/core/widgets/notification_header_action.dart';
 import 'package:sambasku_mobile/features/dictionary/presentation/widgets/action_chips_row.dart';
@@ -308,6 +309,7 @@ void main() {
     expect(find.byType(FBottomNavigationBar), findsNothing);
     // Logo + lonceng hanya di header sidebar, header halaman tidak mengulang.
     expect(find.byType(BrandWordmark), findsOneWidget);
+    expect(find.byType(BetaBadge), findsOneWidget);
     // Action header pindah ke menu titik tiga di sidebar.
     expect(find.byType(NotificationHeaderAction), findsNothing);
     expect(find.byIcon(FLucideIcons.ellipsisVertical), findsOneWidget);
