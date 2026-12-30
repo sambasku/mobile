@@ -273,6 +273,7 @@ void main() {
     );
     expect(find.byType(WordApprovedBadgeIcon), findsOneWidget);
     expect(find.byType(PendingReviewBadgeIcon), findsNothing);
+    expect(find.text('Terverifikasi'), findsNothing);
   });
 
   testWidgets(

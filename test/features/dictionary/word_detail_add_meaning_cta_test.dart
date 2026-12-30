@@ -5,6 +5,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sambasku_mobile/core/theme/forui_palettes.dart';
+import 'package:sambasku_mobile/core/widgets/word_approved_badge_icon.dart';
 import 'package:sambasku_mobile/features/auth/presentation/models/auth_status_state.dart';
 import 'package:sambasku_mobile/features/auth/presentation/providers/auth_status_providers.dart';
 import 'package:sambasku_mobile/features/dictionary/data/providers/dictionary_data_providers.dart';
@@ -293,7 +294,8 @@ void main() {
     await _pump(tester, meanings: const [m2], isAuth: true, pushedRoutes: []);
 
     expect(find.text('Kata benda'), findsOneWidget);
-    expect(find.text('Terverifikasi'), findsOneWidget);
+    expect(find.text('Terverifikasi'), findsNothing);
+    expect(find.byType(WordApprovedBadgeIcon), findsOneWidget);
     expect(find.text(cta), findsNothing);
 
     final order = [
@@ -308,12 +310,12 @@ void main() {
     expect(order, [...order]..sort());
   });
 
-  testWidgets('tap status Terverifikasi menampilkan penjelasan', (
+  testWidgets('tap ikon makna terverifikasi menampilkan penjelasan', (
     tester,
   ) async {
     await _pump(tester, meanings: const [m2], isAuth: true, pushedRoutes: []);
 
-    await tester.tap(find.text('Terverifikasi'));
+    await tester.tap(find.byType(WordApprovedBadgeIcon));
     await tester.pump(const Duration(milliseconds: 500));
     expect(
       find.text('Makna ini sudah disetujui.'),

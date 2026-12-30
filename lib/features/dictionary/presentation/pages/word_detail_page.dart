@@ -519,7 +519,8 @@ Future<void> _refreshDetailAfterDecision(WidgetRef ref, String wordId) async {
   await ref.read(wordDetailProvider(wordId).future);
 }
 
-/// Status pemeriksaan tiap makna: ikon + teks. Tap = penjelasan / tinjau.
+/// Status pemeriksaan tiap makna. Verified: ikon saja. Pending: ikon + teks.
+/// Tap = penjelasan / tinjau.
 class _MeaningTrustBadge extends StatelessWidget {
   const _MeaningTrustBadge({
     required this.meaning,
@@ -550,11 +551,9 @@ class _MeaningTrustBadge extends StatelessWidget {
             title: Text(l10n.dictMeaningVerified),
             description: Text(l10n.dictMeaningVerifiedBody),
           ),
-          child: _statusRow(
-            context,
-            icon: const WordApprovedBadgeIcon(size: 16),
-            label: l10n.dictLemmaTrustVerified,
-            color: context.theme.colors.success,
+          child: const Padding(
+            padding: EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+            child: WordApprovedBadgeIcon(size: 16),
           ),
         ),
       );
