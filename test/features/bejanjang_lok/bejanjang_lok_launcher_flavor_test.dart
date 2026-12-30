@@ -65,10 +65,7 @@ void main() {
 
   test('flavor prod menolak buka game', () async {
     F.appFlavor = Flavor.production;
-    expect(
-      await BejanjangLokLauncher.open('/peta.pck', city: 'sambas'),
-      isFalse,
-    );
+    expect(await BejanjangLokLauncher.open('/peta.pck', id: 'sambas'), isFalse);
   });
 
   group('staging', () {
@@ -89,14 +86,14 @@ void main() {
         return null;
       });
       expect(
-        await BejanjangLokLauncher.open('/peta.pck', city: 'sambas'),
+        await BejanjangLokLauncher.open('/peta.pck', id: 'sambas'),
         isTrue,
       );
       expect(calls.single.method, 'open');
       expect(
         calls.single.arguments,
         allOf(
-          containsPair('city', 'sambas'),
+          containsPair('id', 'sambas'),
           containsPair('packPath', '/peta.pck'),
         ),
       );
@@ -134,8 +131,8 @@ void main() {
           tickets.add((call.arguments as Map)['ticket']);
           return null;
         });
-        await BejanjangLokLauncher.open('/peta.pck', city: 'sambas');
-        await BejanjangLokLauncher.open('/peta.pck', city: 'sambas');
+        await BejanjangLokLauncher.open('/peta.pck', id: 'sambas');
+        await BejanjangLokLauncher.open('/peta.pck', id: 'sambas');
         expect(tickets, ['tiket-1', 'tiket-2']);
       },
       skip: Env.relayUrl.isEmpty ? 'SAMBASKU_RELAY_URL_STAGING kosong' : false,
@@ -147,11 +144,11 @@ void main() {
         (_) async => throw PlatformException(code: 'open_failed'),
       );
       expect(
-        await BejanjangLokLauncher.open('/peta.pck', city: 'sambas'),
+        await BejanjangLokLauncher.open('/peta.pck', id: 'sambas'),
         isFalse,
       );
       expect(
-        await BejanjangLokLauncher.open('/peta.pck', city: 'sambas'),
+        await BejanjangLokLauncher.open('/peta.pck', id: 'sambas'),
         isFalse,
       );
     });

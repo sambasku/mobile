@@ -39,7 +39,7 @@ import FirebaseMessaging
     let failed = FlutterError(code: "open_failed", message: nil, details: nil)
     let args = call.arguments as? [String: Any]
     guard
-      let city = args?["city"] as? String,
+      let id = (args?["id"] as? String) ?? (args?["city"] as? String),
       let pack = args?["packPath"] as? String,
       FileManager.default.fileExists(atPath: pack),
       let scene = UIApplication.shared.connectedScenes
@@ -54,7 +54,7 @@ import FirebaseMessaging
       let opened = game.perform(
         NSSelectorFromString("open:"),
         with: [
-          "city": city,
+          "id": id,
           "pack": pack,
           "api": (args?["apiUrl"] as? String) ?? "",
           "relay": (args?["relayUrl"] as? String) ?? "",

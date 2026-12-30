@@ -23,37 +23,51 @@ class BejanjangLokPackException implements Exception {
   final BejanjangLokPackError reason;
 }
 
-/// Kota tempat pemain mendarat. Sama dengan `DEFAULT_CITY` di boot.gd.
-const bejanjangLokDefaultCity = 'sambas';
+/// Id paket tempat pemain mendarat. Sama dengan `DEFAULT_ID` di boot.gd.
+const bejanjangLokDefaultId = 'sambas';
 
-/// Paket peta satu kota yang tersedia di server.
+/// Paket peta satu id yang tersedia di server.
 class BejanjangLokPackInfo {
   const BejanjangLokPackInfo({
-    required this.city,
+    required this.id,
     required this.url,
     required this.size,
     required this.sha256,
+    required this.format,
   });
 
   /// Skema `metadata/active.json` di repo asset-3d.
-  static const _schema = 3;
+  static const _schema = 4;
+
+  /// Skema lama (`cities`, format 2) masih dibaca selama migrasi.
+  static const _schemaLegacy = 3;
 
   /// Sama dengan `FORMAT` di boot.gd yang dibundel di aplikasi ini.
-  static const format = 2;
+  static const formatCurrent = 3;
+
+  /// Format paket lama. Aplikasi ini masih boleh membukanya.
+  static const formatLegacy = 2;
 
   static const _releases =
       'https://github.com/sambasku/asset-3d/releases/download/';
   static final _sha256 = RegExp(r'^[0-9a-f]{64}$');
 
-  factory BejanjangLokPackInfo.fromActiveJson(Object? json, String city) {
+  factory BejanjangLokPackInfo.fromActiveJson(Object? json, String id) {
     if (json case {'schema_version': final int schema} when schema > _schema) {
       throw const BejanjangLokPackException(BejanjangLokPackError.appOutdated);
     }
-    if (json case {
-      'schema_version': _schema,
-      'cities': final Map<String, dynamic> cities,
-    }) {
-      if (cities[city]
+    final maps = switch (json) {
+      {'schema_version': _schema, 'maps': final Map<String, dynamic> maps} =>
+        maps,
+      {
+        'schema_version': _schemaLegacy,
+        'cities': final Map<String, dynamic> cities,
+      } =>
+        cities,
+      _ => null,
+    };
+    if (maps != null) {
+      if (maps[id]
           case {
             'url': final String url,
             'size': final int size,
@@ -61,17 +75,18 @@ class BejanjangLokPackInfo {
             'format': final int packFormat,
           }
           when url.startsWith(_releases) && _sha256.hasMatch(sha256)) {
-        if (packFormat > format) {
+        if (packFormat > formatCurrent) {
           throw const BejanjangLokPackException(
             BejanjangLokPackError.appOutdated,
           );
         }
-        if (packFormat == format) {
+        if (packFormat == formatCurrent || packFormat == formatLegacy) {
           return BejanjangLokPackInfo(
-            city: city,
+            id: id,
             url: Uri.parse(url),
             size: size,
             sha256: sha256,
+            format: packFormat,
           );
         }
       }
@@ -79,26 +94,49 @@ class BejanjangLokPackInfo {
     throw const BejanjangLokPackException(BejanjangLokPackError.unavailable);
   }
 
-  /// Id kota: huruf kecil dan angka saja, dijaga scripts/pack_release.py.
-  final String city;
+  /// Id paket: huruf kecil dan angka saja, dijaga scripts/pack_release.py.
+  final String id;
   final Uri url;
   final int size;
   final String sha256;
+  final int format;
 
   /// Hash di nama berkas: paket baru tidak pernah menimpa paket yang mungkin
   /// masih dibaca mesin game.
-  String get fileName => '${_packPrefix(city)}$sha256$_packSuffix';
+  String get fileName => '${_packPrefix(id, format)}$sha256$_packSuffix';
 }
 
-const _formatPrefix = 'kota-${BejanjangLokPackInfo.format}-';
-String _packPrefix(String city) => '$_formatPrefix$city-';
+String _packPrefix(String id, int format) =>
+    '${format == BejanjangLokPackInfo.formatLegacy ? 'kota' : 'maps'}-$format-$id-';
 const _packSuffix = '.pck';
 
-/// Unduh dan simpan paket peta satu kota Bejanjang Lok (iOS dan Android).
+bool _isPackForId(String name, String id) =>
+    name.endsWith(_packSuffix) &&
+    (name.startsWith(_packPrefix(id, BejanjangLokPackInfo.formatCurrent)) ||
+        name.startsWith(_packPrefix(id, BejanjangLokPackInfo.formatLegacy)));
+
+bool _isOtherIdPack(String name, String id) {
+  if (!name.endsWith(_packSuffix)) return false;
+  for (final format in [
+    BejanjangLokPackInfo.formatCurrent,
+    BejanjangLokPackInfo.formatLegacy,
+  ]) {
+    final prefix = format == BejanjangLokPackInfo.formatLegacy
+        ? 'kota'
+        : 'maps';
+    if (name.startsWith('$prefix-$format-') &&
+        !name.startsWith(_packPrefix(id, format))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/// Unduh dan simpan paket peta satu id Bejanjang Lok (iOS dan Android).
 class BejanjangLokPackStore {
   /// Dio sendiri tanpa interceptor: token pengguna tidak boleh ikut ke GitHub.
   BejanjangLokPackStore({
-    this.city = bejanjangLokDefaultCity,
+    this.id = bejanjangLokDefaultId,
     Dio? dio,
     Future<Directory> Function()? supportDir,
   }) : _dio =
@@ -114,7 +152,7 @@ class BejanjangLokPackStore {
   static const activeJsonUrl =
       'https://raw.githubusercontent.com/sambasku/asset-3d/main/metadata/active.json';
 
-  final String city;
+  final String id;
   final Dio _dio;
   final Future<Directory> Function() _supportDir;
 
@@ -146,7 +184,7 @@ class BejanjangLokPackStore {
     if (!await dir.exists()) return null;
     await for (final file in dir.list()) {
       final name = file.uri.pathSegments.last;
-      if (name.startsWith(_packPrefix(city)) && name.endsWith(_packSuffix)) {
+      if (_isPackForId(name, id)) {
         return file.path;
       }
     }
@@ -165,7 +203,7 @@ class BejanjangLokPackStore {
           .timeout(timeout);
       return BejanjangLokPackInfo.fromActiveJson(
         jsonDecode(res.data ?? ''),
-        city,
+        id,
       );
     } on DioException catch (e) {
       throw BejanjangLokPackException(_reasonOf(e));
@@ -203,10 +241,9 @@ class BejanjangLokPackStore {
       final pack = await part.rename('${dir.path}/${info.fileName}');
       await for (final old in dir.list()) {
         final name = old.uri.pathSegments.last;
-        final otherCity =
-            name.startsWith(_formatPrefix) &&
-            !name.startsWith(_packPrefix(city));
-        if (old.path != pack.path && !otherCity) await old.delete();
+        if (old.path != pack.path && !_isOtherIdPack(name, id)) {
+          await old.delete();
+        }
       }
       return pack.path;
     } on DioException catch (e) {

@@ -9,6 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sambasku_mobile/features/bejanjang_lok/bejanjang_lok_pack.dart';
 
 const _packUrl =
+    'https://github.com/sambasku/asset-3d/releases/download/v3/maps-sambas.pck';
+const _legacyUrl =
     'https://github.com/sambasku/asset-3d/releases/download/v3/kota-sambas.pck';
 
 void main() {
@@ -24,20 +26,31 @@ void main() {
   late BejanjangLokPackStore store;
 
   Map<String, Object?> active({
-    int schema = 3,
-    int format = 2,
+    int schema = 4,
+    int format = 3,
     String url = _packUrl,
     String? sha,
-    String city = 'sambas',
+    String id = 'sambas',
   }) => {
     'schema_version': schema,
-    'cities': {
-      city: {
+    'maps': {
+      id: {
         'url': url,
         'size': bytes.length,
         'sha256': sha ?? hash,
         'format': format,
       },
+    },
+  };
+
+  Map<String, Object?> legacyActive({
+    int format = 2,
+    String url = _legacyUrl,
+    String id = 'sambas',
+  }) => {
+    'schema_version': 3,
+    'cities': {
+      id: {'url': url, 'size': bytes.length, 'sha256': hash, 'format': format},
     },
   };
 
@@ -75,27 +88,34 @@ void main() {
       final info = await store.fetchLatest();
       expect(info.url.toString(), _packUrl);
       expect(info.size, bytes.length);
-      expect(info.fileName, 'kota-2-sambas-$hash.pck');
+      expect(info.fileName, 'maps-3-sambas-$hash.pck');
     });
 
     test('format atau skema lebih baru = aplikasi perlu diperbarui', () async {
-      server.active = jsonEncode(active(format: 3));
+      server.active = jsonEncode(active(format: 4));
       await expectLater(
         store.fetchLatest(),
         failsWith(BejanjangLokPackError.appOutdated),
       );
-      server.active = jsonEncode({'schema_version': 4});
+      server.active = jsonEncode({'schema_version': 5});
       await expectLater(
         store.fetchLatest(),
         failsWith(BejanjangLokPackError.appOutdated),
       );
+    });
+
+    test('pointer lama schema 3 masih dibaca', () async {
+      server.active = jsonEncode(legacyActive());
+      final info = await store.fetchLatest();
+      expect(info.fileName, 'kota-2-sambas-$hash.pck');
+      expect(info.url.toString(), _legacyUrl);
     });
 
     test('pointer lama, rusak, atau tidak tepercaya ditolak', () async {
       for (final body in [
         jsonEncode({'schema_version': 2, 'pack': <String, Object?>{}}),
         jsonEncode(active(format: 1)),
-        jsonEncode(active(city: 'singkawang')),
+        jsonEncode(active(id: 'singkawang')),
         jsonEncode(active(url: 'https://contoh.com/kota.pck')),
         jsonEncode(active(sha: '../../jahat')),
         'bukan json',
@@ -141,32 +161,37 @@ void main() {
           onProgress: progress.add,
         );
         expect(await File(path).readAsBytes(), bytes);
-        expect(files(), ['kota-2-sambas-$hash.pck']);
+        expect(files(), ['maps-3-sambas-$hash.pck']);
         expect(progress.last, bytes.length);
       },
     );
 
     test('paket lama dihapus setelah yang baru terpasang', () async {
       final dir = await Directory('${support.path}/bejanjang_lok').create();
-      await File('${dir.path}/kota-2-sambas-lama.pck').writeAsString('lama');
+      await File('${dir.path}/maps-3-sambas-lama.pck').writeAsString('lama');
       await download();
-      expect(files(), ['kota-2-sambas-$hash.pck']);
+      expect(files(), ['maps-3-sambas-$hash.pck']);
     });
 
-    test('kota lain tidak ikut terhapus, paket format lama terhapus', () async {
+    test('id lain tidak ikut terhapus, paket format lama terhapus', () async {
       final dir = await Directory('${support.path}/bejanjang_lok').create();
-      await File('${dir.path}/kota-2-singkawang-x.pck').writeAsString('lain');
+      await File('${dir.path}/maps-3-singkawang-x.pck').writeAsString('lain');
+      await File('${dir.path}/kota-2-singkawang-x.pck').writeAsString('lain2');
       await File('${dir.path}/kota-1-$hash.pck').writeAsString('format lama');
       await download();
-      expect(files(), ['kota-2-sambas-$hash.pck', 'kota-2-singkawang-x.pck']);
+      expect(files(), [
+        'kota-2-singkawang-x.pck',
+        'maps-3-sambas-$hash.pck',
+        'maps-3-singkawang-x.pck',
+      ]);
     });
 
     test('isi tidak cocok ditolak dan paket lama tetap ada', () async {
       final dir = await Directory('${support.path}/bejanjang_lok').create();
-      await File('${dir.path}/kota-2-sambas-lama.pck').writeAsString('lama');
+      await File('${dir.path}/maps-3-sambas-lama.pck').writeAsString('lama');
       server.pack = Uint8List.fromList([1, 2, 3]);
       await expectLater(download(), failsWith(BejanjangLokPackError.corrupt));
-      expect(files(), ['kota-2-sambas-lama.pck']);
+      expect(files(), ['maps-3-sambas-lama.pck']);
     });
 
     test('dibatalkan = tidak ada sisa berkas', () async {
@@ -226,12 +251,12 @@ void main() {
     test('tiap kota punya paketnya sendiri', () async {
       final path = await download();
       final other = BejanjangLokPackStore(
-        city: 'singkawang',
+        id: 'singkawang',
         dio: Dio()..httpClientAdapter = server,
         supportDir: () async => support,
       );
       expect((await other.check(canUpdate: true)).path, isNull);
-      server.active = jsonEncode(active(city: 'singkawang'));
+      server.active = jsonEncode(active(id: 'singkawang'));
       final second = await other.download(
         await other.fetchLatest(),
         onProgress: (_) {},
@@ -246,6 +271,13 @@ void main() {
       await File('${dir.path}/kota-1-$hash.pck').writeAsString('lama');
       await File('${dir.path}/unduhan.part').writeAsString('separuh');
       expect((await store.check(canUpdate: true)).path, isNull);
+    });
+
+    test('paket format 2 yang sudah terpasang masih dipakai', () async {
+      final dir = await Directory('${support.path}/bejanjang_lok').create();
+      final path = '${dir.path}/kota-2-sambas-$hash.pck';
+      await File(path).writeAsBytes(bytes);
+      expect((await store.check(canUpdate: false)).path, path);
     });
   });
 }
@@ -270,7 +302,7 @@ class _FakeAdapter implements HttpClientAdapter {
     if (options.uri.toString() == BejanjangLokPackStore.activeJsonUrl) {
       return ResponseBody.fromString(active, activeStatus);
     }
-    expect(options.uri.toString(), _packUrl);
+    expect(options.uri.toString(), anyOf(_packUrl, _legacyUrl));
     if (packFailure case final error?) {
       return ResponseBody(Stream<Uint8List>.error(error), 200);
     }

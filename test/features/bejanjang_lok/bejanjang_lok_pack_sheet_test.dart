@@ -11,10 +11,11 @@ import 'package:sambasku_mobile/features/bejanjang_lok/bejanjang_lok_pack_sheet.
 import '../../helpers/l10n_delegates.dart';
 
 final _info = BejanjangLokPackInfo(
-  city: 'sambas',
-  url: Uri.parse('https://github.com/sambasku/asset-3d/kota.pck'),
+  id: 'sambas',
+  url: Uri.parse('https://github.com/sambasku/asset-3d/maps.pck'),
   size: 7181316,
   sha256: 'a' * 64,
+  format: 3,
 );
 
 void main() {

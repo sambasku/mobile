@@ -128,13 +128,12 @@ class _PermainanListPageState extends State<PermainanListPage>
     }
     if (!BejanjangLokLauncher.listedInHub || _openingGame) return;
     setState(() => _openingGame = true);
-    unawaited(AnalyticsService.instance.logBejanjangLokOpen(city: _packStore.city));
+    unawaited(
+      AnalyticsService.instance.logBejanjangLokOpen(city: _packStore.id),
+    );
     final pack = await _preparePack();
     if (!mounted || pack == null) return;
-    final opened = await BejanjangLokLauncher.open(
-      pack,
-      city: _packStore.city,
-    );
+    final opened = await BejanjangLokLauncher.open(pack, id: _packStore.id);
     if (!mounted) return;
     if (!opened) {
       setState(() => _openingGame = false);

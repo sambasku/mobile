@@ -31,7 +31,7 @@ abstract final class BejanjangLokLauncher {
   static bool get engineRunning => _engineRunning;
 
   /// `false` = paket peta tidak ada atau layar game gagal dibuka.
-  static Future<bool> open(String packPath, {required String city}) async {
+  static Future<bool> open(String packPath, {required String id}) async {
     if (!F.isStaging) return false;
     if (_opening) return true;
     _opening = true;
@@ -40,7 +40,7 @@ abstract final class BejanjangLokLauncher {
       final session = await _ticket(host);
       try {
         await _channel.invokeMethod<void>('open', {
-          'city': city,
+          'id': id,
           'packPath': packPath,
           'apiUrl': host,
           'relayUrl': session.relayUrl == Env.relayUrl
@@ -50,9 +50,7 @@ abstract final class BejanjangLokLauncher {
         });
         _engineRunning = Platform.isIOS;
         if (session.ticket.isNotEmpty) {
-          unawaited(
-            AnalyticsService.instance.logBejanjangLokOnline(city: city),
-          );
+          unawaited(AnalyticsService.instance.logBejanjangLokOnline(city: id));
         }
         return true;
       } on PlatformException {

@@ -76,7 +76,7 @@ class _BejanjangLokPackSheetState extends State<BejanjangLokPackSheet> {
   Future<void> _download(BejanjangLokPackInfo info) async {
     setState(() => _received = 0);
     unawaited(
-      AnalyticsService.instance.logBejanjangLokDownloadStart(city: info.city),
+      AnalyticsService.instance.logBejanjangLokDownloadStart(city: info.id),
     );
     try {
       final path = await widget.store.download(
@@ -87,7 +87,7 @@ class _BejanjangLokPackSheetState extends State<BejanjangLokPackSheet> {
         },
       );
       unawaited(
-        AnalyticsService.instance.logBejanjangLokDownloadDone(city: info.city),
+        AnalyticsService.instance.logBejanjangLokDownloadDone(city: info.id),
       );
       // Setelah Batal, sheet masih terpasang selama animasi tutup. Pop kedua
       // akan menutup halaman di bawahnya.
@@ -100,7 +100,7 @@ class _BejanjangLokPackSheetState extends State<BejanjangLokPackSheet> {
   void _fail(BejanjangLokPackError reason) {
     unawaited(
       AnalyticsService.instance.logBejanjangLokDownloadFail(
-        city: widget.store.city,
+        city: widget.store.id,
         reason: reason.name,
       ),
     );

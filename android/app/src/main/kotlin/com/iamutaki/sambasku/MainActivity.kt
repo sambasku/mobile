@@ -64,16 +64,16 @@ class MainActivity : FlutterActivity() {
                     result.notImplemented()
                     return@setMethodCallHandler
                 }
-                val city = call.argument<String>("city")
+                val id = call.argument<String>("id") ?: call.argument<String>("city")
                 val packPath = call.argument<String>("packPath")
                 val apiUrl = call.argument<String>("apiUrl").orEmpty()
                 val relayUrl = call.argument<String>("relayUrl").orEmpty()
                 val ticket = call.argument<String>("ticket").orEmpty()
-                if (city == null || packPath == null || !File(packPath).isFile) {
+                if (id == null || packPath == null || !File(packPath).isFile) {
                     result.error("pack_missing", "paket peta tidak ada", null)
                     return@setMethodCallHandler
                 }
-                openBejanjangLok(city, packPath, apiUrl, relayUrl, ticket)
+                openBejanjangLok(id, packPath, apiUrl, relayUrl, ticket)
                 result.success(null)
             }
 
@@ -119,7 +119,7 @@ class MainActivity : FlutterActivity() {
     private var orientationBeforeGame: Int? = null
 
     private fun openBejanjangLok(
-        city: String,
+        id: String,
         packPath: String,
         apiUrl: String,
         relayUrl: String,
@@ -133,7 +133,7 @@ class MainActivity : FlutterActivity() {
             orientationBeforeGame = requestedOrientation
             requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         }
-        startActivity(BejanjangLokActivity.intent(this, city, packPath, apiUrl, relayUrl, ticket))
+        startActivity(BejanjangLokActivity.intent(this, id, packPath, apiUrl, relayUrl, ticket))
     }
 
     override fun onResume() {

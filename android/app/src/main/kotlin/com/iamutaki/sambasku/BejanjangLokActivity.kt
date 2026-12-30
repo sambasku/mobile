@@ -8,7 +8,7 @@ import org.godotengine.godot.GodotActivity
 /**
  * Layar game Bejanjang Lok (Godot), di proses `:bejanjang_lok`.
  *
- * APK membawa kode game; isi kota hasil unduhan dikirim lewat `--pack` dan
+ * APK membawa kode game; isi paket hasil unduhan dikirim lewat `--pack` dan
  * dimuat oleh `boot.gd` (asset-3d/dev/godot).
  */
 class BejanjangLokActivity : GodotActivity() {
@@ -34,7 +34,7 @@ class BejanjangLokActivity : GodotActivity() {
     companion object {
         fun intent(
             context: Context,
-            city: String,
+            id: String,
             packPath: String,
             apiUrl: String,
             relayUrl: String,
@@ -46,7 +46,7 @@ class BejanjangLokActivity : GodotActivity() {
                     "--main-pack",
                     "res://bejanjang_boot.pck",
                     "--",
-                    "--city=$city",
+                    "--id=$id",
                     "--pack=$packPath",
                     "--api=$apiUrl",
                     "--relay=$relayUrl",
