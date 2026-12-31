@@ -38,11 +38,12 @@ String? extractMapsUrlCandidate(String raw) {
   final trimmed = raw.replaceAll(RegExp(r'\s+'), ' ').trim();
   if (trimmed.isEmpty || trimmed.length > 2048) return null;
   final match = RegExp(
-    r'''https://[^\s<>"']+''',
+    r'''https://[^\s<>"]+''',
     caseSensitive: false,
   ).firstMatch(trimmed);
   if (match == null) return null;
-  var url = match.group(0)!.replaceAll(RegExp(r'[.,;)\]]+$'), '');
+  // Apostrof sah di dalam URL (D'tebas); hanya dibuang bila di ujung.
+  var url = match.group(0)!.replaceAll(RegExp(r"[.,;)\]']+$"), '');
   if (url.length > 2048) return null;
   final uri = Uri.tryParse(url);
   if (uri == null || !uri.isScheme('https')) return null;
@@ -72,6 +73,11 @@ bool isShortMapsUrl(String url) {
   return host == 'maps.app.goo.gl' ||
       (host == 'goo.gl' && uri.path.startsWith('/maps'));
 }
+
+// Browser UA: redirect dan pencarian Maps lebih stabil daripada bot UA.
+const _browserUserAgent =
+    'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 '
+    '(KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36';
 
 /// Prioritas: pin `!3d!4d` > kamera `/@lat,lng` > q/ll/query.
 ///
@@ -120,7 +126,8 @@ MapsCoords? _finitePair(String? a, String? b) {
   return MapsCoords(lat, lng);
 }
 
-/// Nama tempat dari path `/maps/place/Nama+Tempat/...`.
+/// Nama tempat dari path `/maps/place/Nama+Tempat/...`, atau dari `q` /
+/// `query` (share iOS `/maps?q=Nama,+Alamat&ftid=...`).
 String? extractPlaceNameFromMapsUrl(String urlStr) {
   final uri = Uri.tryParse(urlStr);
   if (uri == null) return null;
@@ -128,16 +135,65 @@ String? extractPlaceNameFromMapsUrl(String urlStr) {
     r'^/maps/place/([^/]+)',
     caseSensitive: false,
   ).firstMatch(uri.path);
-  if (match == null) return null;
-  final raw = match.group(1);
+  if (match != null) {
+    final raw = match.group(1)!.replaceAll('+', ' ');
+    final name = _cleanPlaceName(Uri.decodeComponent(raw));
+    if (name != null) return name;
+  }
+  return _cleanPlaceName(_queryValue(uri, 'q')) ??
+      _cleanPlaceName(_queryValue(uri, 'query'));
+}
+
+String? _queryValue(Uri uri, String key) {
+  try {
+    return uri.queryParameters[key];
+  } on FormatException {
+    // Percent-encoding bukan UTF-8 valid.
+    return null;
+  }
+}
+
+String? _cleanPlaceName(String? raw) {
   if (raw == null) return null;
-  var name = Uri.decodeComponent(raw.replaceAll('+', ' '));
-  name = name.replaceAll(RegExp(r'\s+'), ' ').trim();
-  if (name.length < 3 || name.length > 120) return null;
+  final name = raw.replaceAll(RegExp(r'\s+'), ' ').trim();
+  if (name.length < 3) return null;
   if (RegExp(r'^-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?$').hasMatch(name)) {
     return null;
   }
-  return name;
+  // Nama panjang dipotong, bukan ditolak (selaras API).
+  return name.length > 160 ? name.substring(0, 160).trim() : name;
+}
+
+/// Feature id Google (`0x..:0x..`) dari parameter `ftid` atau segmen `!1s`.
+String? extractFeatureIdFromMapsUrl(String urlStr) {
+  final uri = Uri.tryParse(urlStr);
+  if (uri == null) return null;
+  const id = r'0x[0-9a-f]+:0x[0-9a-f]+';
+  final ftid = _queryValue(uri, 'ftid')?.trim();
+  if (ftid != null &&
+      RegExp('^$id\$', caseSensitive: false).hasMatch(ftid)) {
+    return ftid.toLowerCase();
+  }
+  final segment = RegExp(
+    '!1s($id)',
+    caseSensitive: false,
+  ).firstMatch(urlStr.replaceAll(RegExp('%3A', caseSensitive: false), ':'));
+  return segment?.group(1)!.toLowerCase();
+}
+
+/// Pin yang menempel pada [featureId] di respons `search?tbm=map`.
+///
+/// Pin tanpa id yang cocok diabaikan: bisa milik tempat lain.
+MapsCoords? extractPinForFeatureId(String body, String featureId) {
+  const pin = r'\[null,null,(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)\]';
+  final id = '"${RegExp.escape(featureId)}"';
+  for (final pattern in ['$id,\\s*$pin', '$pin,\\s*$id']) {
+    final match = RegExp(pattern, caseSensitive: false).firstMatch(body);
+    if (match == null) continue;
+    final pair = _finitePair(match.group(1), match.group(2));
+    if (pair != null) return pair;
+  }
+  return null;
 }
 
 /// Kandidat query Nominatim (selaras API `buildPlaceGeocodeCandidates`).
@@ -206,6 +262,20 @@ String cleanCanonicalMapsUrl(String urlStr) {
   return uri.replace(queryParameters: kept).toString();
 }
 
+Dio _googleClient() => Dio(
+  BaseOptions(
+    connectTimeout: const Duration(seconds: 8),
+    receiveTimeout: const Duration(seconds: 12),
+    followRedirects: true,
+    maxRedirects: 5,
+    validateStatus: (s) => s != null && s >= 200 && s < 400,
+    headers: const {
+      'Accept': 'text/html,application/xhtml+xml',
+      'User-Agent': _browserUserAgent,
+    },
+  ),
+);
+
 /// Expand short link di perangkat (Google sering blokir egress Workers).
 Future<String?> expandShortMapsUrl(
   String url, {
@@ -213,24 +283,7 @@ Future<String?> expandShortMapsUrl(
   CancelToken? cancelToken,
 }) async {
   final owns = dio == null;
-  final client =
-      dio ??
-      Dio(
-        BaseOptions(
-          connectTimeout: const Duration(seconds: 8),
-          receiveTimeout: const Duration(seconds: 12),
-          followRedirects: true,
-          maxRedirects: 5,
-          validateStatus: (s) => s != null && s >= 200 && s < 400,
-          headers: const {
-            'Accept': 'text/html,application/xhtml+xml',
-            // Browser UA: redirect Maps lebih stabil daripada bot UA.
-            'User-Agent':
-                'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 '
-                '(KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36',
-          },
-        ),
-      );
+  final client = dio ?? _googleClient();
   try {
     final res = await client.get<List<int>>(
       url,
@@ -249,16 +302,58 @@ Future<String?> expandShortMapsUrl(
   }
 }
 
-/// Klien resolve: expand lokal → parse koordinat → Nominatim → API.
+/// Cari pin persis untuk [featureId] lewat pencarian Google Maps di perangkat.
+///
+/// `null` = gagal, dibatalkan, atau tidak ada pin dengan id tersebut.
+Future<MapsCoords?> lookupMapsPinByFeatureId(
+  String placeName,
+  String featureId, {
+  Dio? dio,
+  CancelToken? cancelToken,
+}) async {
+  final owns = dio == null;
+  final client = dio ?? _googleClient();
+  try {
+    final res = await client.getUri<String>(
+      Uri.https('www.google.com', '/search', {
+        'tbm': 'map',
+        'hl': 'id',
+        'q': placeName,
+      }),
+      cancelToken: cancelToken,
+      options: Options(
+        responseType: ResponseType.plain,
+        // Redirect (consent / captcha) bisa keluar dari host yang diizinkan.
+        followRedirects: false,
+        validateStatus: (s) => s == 200,
+      ),
+    );
+    final body = res.data;
+    return body == null ? null : extractPinForFeatureId(body, featureId);
+  } on DioException {
+    return null;
+  } finally {
+    if (owns) {
+      client.close(force: true);
+    }
+  }
+}
+
+/// Klien resolve: expand lokal → parse koordinat → pin Google per feature id
+/// → API → Nominatim.
 class MapsUrlResolveApi {
   MapsUrlResolveApi(
     this._dio, {
     SambasNominatim? nominatim,
+    this._google,
     this.requireSambasBounds = false,
   }) : _nominatim = nominatim ?? SambasNominatim(),
        _ownsNominatim = nominatim == null;
 
   final Dio _dio;
+
+  /// Untuk test. `null` = klien Google sekali pakai per permintaan.
+  final Dio? _google;
   final SambasNominatim _nominatim;
   final bool _ownsNominatim;
   /// Wisata: koordinat resolve harus dalam bbox Kab. Sambas.
@@ -287,6 +382,7 @@ class MapsUrlResolveApi {
       if (isShortMapsUrl(working)) {
         final expanded = await expandShortMapsUrl(
           working,
+          dio: _google,
           cancelToken: token,
         );
         _ensureActive(seq);
@@ -299,11 +395,11 @@ class MapsUrlResolveApi {
         return _mapsHit(coords, working);
       }
 
-      // 3) Place-id-only (banyak share Maps): geocode nama di path.
-      final local = await _geocodeFromPlaceUrl(working, seq);
-      if (local != null) return local;
+      // 3) Ada nama + feature id: ambil pin persis dari Google.
+      final exact = await _lookupFromFeatureId(working, token, seq);
+      if (exact != null) return exact;
 
-      // 4) Cadangan API (staging/prod yang bisa fetch Google + Nominatim).
+      // 4) Cadangan API; Nominatim hanya bila API gagal (lihat di sana).
       return await _resolveViaApi(working, token, seq);
     } on MapsUrlResolveException {
       rethrow;
@@ -318,6 +414,25 @@ class MapsUrlResolveApi {
     }
   }
 
+  Future<MapsUrlResolveHit?> _lookupFromFeatureId(
+    String working,
+    CancelToken token,
+    int seq,
+  ) async {
+    final featureId = extractFeatureIdFromMapsUrl(working);
+    if (featureId == null) return null;
+    final placeName = extractPlaceNameFromMapsUrl(working);
+    if (placeName == null) return null;
+    final coords = await lookupMapsPinByFeatureId(
+      placeName,
+      featureId,
+      dio: _google,
+      cancelToken: token,
+    );
+    _ensureActive(seq);
+    return coords == null ? null : _mapsHit(coords, working);
+  }
+
   Future<MapsUrlResolveHit?> _geocodeFromPlaceUrl(
     String working,
     int seq,
@@ -326,7 +441,13 @@ class MapsUrlResolveApi {
     if (placeName == null) return null;
     for (final q in buildPlaceGeocodeCandidates(placeName)) {
       _ensureActive(seq);
-      final hit = await _nominatim.search(q);
+      final NominatimHit? hit;
+      try {
+        hit = await _nominatim.search(q);
+      } on NominatimException {
+        // Gangguan jaringan Nominatim (sumber terakhir): error API yang tampil.
+        break;
+      }
       _ensureActive(seq);
       if (hit == null) continue;
       return MapsUrlResolveHit(
@@ -360,10 +481,7 @@ class MapsUrlResolveApi {
       final body = res.data;
       final data = body is Map ? body['data'] : null;
       if (data is! Map) {
-        throw MapsUrlResolveException(
-          l10n.placePinPickerMapsUrlFailed,
-          code: 'MAPS_URL_RESOLVE_FAILED',
-        );
+        return await _geocodeOrThrow(working, seq, _resolveFailed());
       }
       final lat = (data['lat'] as num?)?.toDouble();
       final lng = (data['lng'] as num?)?.toDouble();
@@ -374,36 +492,53 @@ class MapsUrlResolveApi {
           !lng.isFinite ||
           canonical is! String ||
           canonical.isEmpty) {
-        throw MapsUrlResolveException(
-          l10n.placePinPickerMapsUrlFailed,
-          code: 'MAPS_URL_RESOLVE_FAILED',
-        );
+        return await _geocodeOrThrow(working, seq, _resolveFailed());
       }
       return _mapsHit(MapsCoords(lat, lng), canonical);
     } on DioException catch (e) {
       if (CancelToken.isCancel(e) || seq != _seq) {
         throw const MapsUrlResolveException('', code: 'CANCELLED');
       }
+      final status = e.response?.statusCode;
       final data = e.response?.data;
-      if (data is Map) {
-        final code = e.apiCode;
-        // API gagal expand/Nominatim → coba Nominatim lokal sekali lagi
-        // dengan URL kerja (mungkin API host cadangan yang blokir Google).
-        if (code == 'MAPS_URL_NO_COORDS' ||
-            code == 'MAPS_URL_RESOLVE_FAILED') {
-          final local = await _geocodeFromPlaceUrl(working, seq);
-          if (local != null) return local;
-        }
-        throw MapsUrlResolveException(
-          e.apiMessage ?? _fallbackMessage(code),
-          code: code,
-        );
-      }
-      throw MapsUrlResolveException(
-        l10n.placePinPickerMapsUrlFailed,
-        code: 'MAPS_URL_RESOLVE_FAILED',
-      );
+      final code = data is Map ? e.apiCode : null;
+      final error = data is Map
+          ? MapsUrlResolveException(
+              e.apiMessage ?? _fallbackMessage(code),
+              code: code,
+            )
+          : _resolveFailed();
+      // Ditolak dengan sengaja: jangan diakali lewat Nominatim.
+      final refused =
+          status == 429 ||
+          code == 'RATE_LIMITED' ||
+          code == 'MAPS_URL_INVALID' ||
+          code == 'MAPS_URL_OUT_OF_BOUNDS';
+      // Tanpa status = koneksi putus atau timeout.
+      final apiFailed =
+          status == null ||
+          status >= 500 ||
+          code == 'MAPS_URL_NO_COORDS' ||
+          code == 'MAPS_URL_RESOLVE_FAILED';
+      if (refused || !apiFailed) throw error;
+      return _geocodeOrThrow(working, seq, error);
     }
+  }
+
+  MapsUrlResolveException _resolveFailed() => MapsUrlResolveException(
+    l10n.placePinPickerMapsUrlFailed,
+    code: 'MAPS_URL_RESOLVE_FAILED',
+  );
+
+  /// Upaya terakhir: titik Nominatim bisa beberapa km dari pin Google.
+  Future<MapsUrlResolveHit> _geocodeOrThrow(
+    String working,
+    int seq,
+    MapsUrlResolveException error,
+  ) async {
+    final local = await _geocodeFromPlaceUrl(working, seq);
+    if (local != null) return local;
+    throw error;
   }
 
   MapsUrlResolveHit _mapsHit(MapsCoords coords, String canonical) {
