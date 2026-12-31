@@ -445,7 +445,7 @@ class MapsUrlResolveApi {
       try {
         hit = await _nominatim.search(q);
       } on NominatimException {
-        // Gangguan jaringan Nominatim: lanjut ke cadangan berikutnya.
+        // Gangguan jaringan Nominatim (sumber terakhir): error API yang tampil.
         break;
       }
       _ensureActive(seq);
