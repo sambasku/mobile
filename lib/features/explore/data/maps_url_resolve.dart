@@ -156,11 +156,12 @@ String? _queryValue(Uri uri, String key) {
 String? _cleanPlaceName(String? raw) {
   if (raw == null) return null;
   final name = raw.replaceAll(RegExp(r'\s+'), ' ').trim();
-  if (name.length < 3 || name.length > 120) return null;
+  if (name.length < 3) return null;
   if (RegExp(r'^-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?$').hasMatch(name)) {
     return null;
   }
-  return name;
+  // Nama panjang dipotong, bukan ditolak (selaras API).
+  return name.length > 160 ? name.substring(0, 160).trim() : name;
 }
 
 /// Feature id Google (`0x..:0x..`) dari parameter `ftid` atau segmen `!1s`.
@@ -339,7 +340,7 @@ Future<MapsCoords?> lookupMapsPinByFeatureId(
 }
 
 /// Klien resolve: expand lokal → parse koordinat → pin Google per feature id
-/// → Nominatim → API.
+/// → API → Nominatim.
 class MapsUrlResolveApi {
   MapsUrlResolveApi(
     this._dio, {
@@ -398,11 +399,7 @@ class MapsUrlResolveApi {
       final exact = await _lookupFromFeatureId(working, token, seq);
       if (exact != null) return exact;
 
-      // 4) Place-id-only (banyak share Maps): geocode nama tempat.
-      final local = await _geocodeFromPlaceUrl(working, seq);
-      if (local != null) return local;
-
-      // 5) Cadangan API (staging/prod yang bisa fetch Google + Nominatim).
+      // 4) Cadangan API; Nominatim hanya bila API gagal (lihat di sana).
       return await _resolveViaApi(working, token, seq);
     } on MapsUrlResolveException {
       rethrow;
@@ -484,10 +481,7 @@ class MapsUrlResolveApi {
       final body = res.data;
       final data = body is Map ? body['data'] : null;
       if (data is! Map) {
-        throw MapsUrlResolveException(
-          l10n.placePinPickerMapsUrlFailed,
-          code: 'MAPS_URL_RESOLVE_FAILED',
-        );
+        return await _geocodeOrThrow(working, seq, _resolveFailed());
       }
       final lat = (data['lat'] as num?)?.toDouble();
       final lng = (data['lng'] as num?)?.toDouble();
@@ -498,36 +492,53 @@ class MapsUrlResolveApi {
           !lng.isFinite ||
           canonical is! String ||
           canonical.isEmpty) {
-        throw MapsUrlResolveException(
-          l10n.placePinPickerMapsUrlFailed,
-          code: 'MAPS_URL_RESOLVE_FAILED',
-        );
+        return await _geocodeOrThrow(working, seq, _resolveFailed());
       }
       return _mapsHit(MapsCoords(lat, lng), canonical);
     } on DioException catch (e) {
       if (CancelToken.isCancel(e) || seq != _seq) {
         throw const MapsUrlResolveException('', code: 'CANCELLED');
       }
+      final status = e.response?.statusCode;
       final data = e.response?.data;
-      if (data is Map) {
-        final code = e.apiCode;
-        // API gagal expand/Nominatim → coba Nominatim lokal sekali lagi
-        // dengan URL kerja (mungkin API host cadangan yang blokir Google).
-        if (code == 'MAPS_URL_NO_COORDS' ||
-            code == 'MAPS_URL_RESOLVE_FAILED') {
-          final local = await _geocodeFromPlaceUrl(working, seq);
-          if (local != null) return local;
-        }
-        throw MapsUrlResolveException(
-          e.apiMessage ?? _fallbackMessage(code),
-          code: code,
-        );
-      }
-      throw MapsUrlResolveException(
-        l10n.placePinPickerMapsUrlFailed,
-        code: 'MAPS_URL_RESOLVE_FAILED',
-      );
+      final code = data is Map ? e.apiCode : null;
+      final error = data is Map
+          ? MapsUrlResolveException(
+              e.apiMessage ?? _fallbackMessage(code),
+              code: code,
+            )
+          : _resolveFailed();
+      // Ditolak dengan sengaja: jangan diakali lewat Nominatim.
+      final refused =
+          status == 429 ||
+          code == 'RATE_LIMITED' ||
+          code == 'MAPS_URL_INVALID' ||
+          code == 'MAPS_URL_OUT_OF_BOUNDS';
+      // Tanpa status = koneksi putus atau timeout.
+      final apiFailed =
+          status == null ||
+          status >= 500 ||
+          code == 'MAPS_URL_NO_COORDS' ||
+          code == 'MAPS_URL_RESOLVE_FAILED';
+      if (refused || !apiFailed) throw error;
+      return _geocodeOrThrow(working, seq, error);
     }
+  }
+
+  MapsUrlResolveException _resolveFailed() => MapsUrlResolveException(
+    l10n.placePinPickerMapsUrlFailed,
+    code: 'MAPS_URL_RESOLVE_FAILED',
+  );
+
+  /// Upaya terakhir: titik Nominatim bisa beberapa km dari pin Google.
+  Future<MapsUrlResolveHit> _geocodeOrThrow(
+    String working,
+    int seq,
+    MapsUrlResolveException error,
+  ) async {
+    final local = await _geocodeFromPlaceUrl(working, seq);
+    if (local != null) return local;
+    throw error;
   }
 
   MapsUrlResolveHit _mapsHit(MapsCoords coords, String canonical) {

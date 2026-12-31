@@ -208,7 +208,7 @@ void main() {
   });
 
   group('share iOS /maps?q=..&ftid=..', () {
-    test('nama dari q / query, koordinat & terlalu pendek/panjang ditolak', () {
+    test('nama dari q / query, koordinat & terlalu pendek ditolak, panjang dipotong', () {
       expect(extractPlaceNameFromMapsUrl(_shareUrl), _name);
       String? name(String q) =>
           extractPlaceNameFromMapsUrl('https://www.google.com/maps?$q');
@@ -216,7 +216,15 @@ void main() {
       expect(name('q=1.2,109.1'), isNull);
       expect(name('q=1.2,+109.1'), isNull);
       expect(name('q=ab'), isNull);
-      expect(name('q=${'a' * 121}'), isNull);
+      expect(name('q=${'a' * 160}'), 'a' * 160);
+      expect(name('q=${'a' * 161}'), 'a' * 160);
+      expect(name('q=${'a' * 159}+b'), 'a' * 159);
+      expect(
+        extractPlaceNameFromMapsUrl(
+          'https://www.google.com/maps/place/${'a' * 161}/',
+        ),
+        'a' * 160,
+      );
       expect(name('q=%E9'), isNull);
       expect(name('z=1'), isNull);
       expect(extractPlaceNameFromMapsUrl('http://['), isNull);
@@ -387,18 +395,30 @@ void main() {
       );
     });
 
-    test('lookup gagal → Nominatim dengan nama', () async {
+    test('lookup gagal → API, Nominatim tidak dipanggil', () async {
       final nominatim = _Nominatim(hit: _nominatimHit);
       final hit = await build(nominatim: nominatim).resolve(_shareUrl);
-      expect(hit.lat, 1.3);
-      expect(nominatim.queries, ["Gunian D'tebas"]);
+      expect(hit.lat, 1.4);
+      expect(nominatim.queries, isEmpty);
     });
 
-    test('lookup & Nominatim gagal → API', () async {
+    test('tanpa feature id, nama di path: API dulu', () async {
+      final nominatim = _Nominatim(hit: _nominatimHit);
       final hit = await build(
-        nominatim: _Nominatim(fails: true),
-      ).resolve(_shareUrl);
+        nominatim: nominatim,
+      ).resolve('https://www.google.com/maps/place/Temajuk/');
       expect(hit.lat, 1.4);
+      expect(nominatim.queries, isEmpty);
+    });
+
+    test('lookup & API gagal → Nominatim dengan nama', () async {
+      final nominatim = _Nominatim(hit: _nominatimHit);
+      final hit = await build(
+        api: (_) => _text('', 503),
+        nominatim: nominatim,
+      ).resolve(_shareUrl);
+      expect(hit.lat, 1.3);
+      expect(nominatim.queries, ["Gunian D'tebas"]);
     });
 
     test('tanpa feature id atau tanpa nama → tanpa lookup Google', () async {
@@ -476,13 +496,120 @@ void main() {
       );
     });
 
-    test('API NO_COORDS → coba Nominatim sekali lagi', () async {
-      final nominatim = _SecondTry();
-      final hit = await build(
-        api: (_) => _json({'error_code': 'MAPS_URL_NO_COORDS'}, 422),
+    const named = 'https://www.google.com/maps/place/Temajuk/';
+
+    final apiFailures =
+        <String, FutureOr<ResponseBody> Function(RequestOptions)>{
+          'koneksi': (o) => throw DioException.connectionError(
+            requestOptions: o,
+            reason: 'offline',
+          ),
+          'connect timeout': (o) => throw DioException.connectionTimeout(
+            requestOptions: o,
+            timeout: const Duration(seconds: 1),
+          ),
+          'send timeout': (o) => throw DioException.sendTimeout(
+            requestOptions: o,
+            timeout: const Duration(seconds: 1),
+          ),
+          'receive timeout': (o) => throw DioException.receiveTimeout(
+            requestOptions: o,
+            timeout: const Duration(seconds: 1),
+          ),
+          '500 bukan JSON': (_) => _text('rusak', 500),
+          '503 berkode lain': (_) => _json({'error_code': 'INTERNAL'}, 503),
+          'NO_COORDS': (_) =>
+              _json({'error_code': 'MAPS_URL_NO_COORDS'}, 422),
+          'RESOLVE_FAILED': (_) =>
+              _json({'error_code': 'MAPS_URL_RESOLVE_FAILED'}, 422),
+          '200 tanpa data': (_) => _json({'data': null}),
+          '200 tanpa koordinat': (_) => _json({'data': <String, Object>{}}),
+        };
+
+    for (final entry in apiFailures.entries) {
+      test('API ${entry.key} → Nominatim', () async {
+        final hit = await build(
+          api: entry.value,
+          nominatim: _Nominatim(hit: _nominatimHit),
+        ).resolve(named);
+        expect(hit.lat, 1.3);
+      });
+    }
+
+    test('Nominatim juga kosong → error & pesan API asli', () async {
+      final nominatim = _Nominatim();
+      await expectLater(
+        build(
+          api: (_) => _json({
+            'error_code': 'MAPS_URL_NO_COORDS',
+            'message': 'pesan API',
+          }, 422),
+          nominatim: nominatim,
+        ).resolve(named),
+        throwsA(
+          isA<MapsUrlResolveException>()
+              .having((e) => e.code, 'code', 'MAPS_URL_NO_COORDS')
+              .having((e) => e.message, 'message', 'pesan API'),
+        ),
+      );
+      expect(nominatim.queries, ['Temajuk']);
+    });
+
+    test('Nominatim gangguan jaringan → error API asli', () async {
+      await expectLater(
+        build(
+          api: (_) => _json({'error_code': 'MAPS_URL_NO_COORDS'}, 422),
+          nominatim: _Nominatim(fails: true),
+        ).resolve(named),
+        _throwsCode('MAPS_URL_NO_COORDS'),
+      );
+    });
+
+    test('API menolak → Nominatim tidak dipanggil', () async {
+      for (final (code, status) in [
+        ('MAPS_URL_OUT_OF_BOUNDS', 422),
+        ('MAPS_URL_INVALID', 422),
+        ('RATE_LIMITED', 429),
+        ('RATE_LIMITED', 503),
+        ('LAINNYA', 429),
+        ('LAINNYA', 403),
+      ]) {
+        final nominatim = _Nominatim(hit: _nominatimHit);
+        await expectLater(
+          build(
+            api: (_) => _json({'error_code': code}, status),
+            nominatim: nominatim,
+          ).resolve(named),
+          _throwsCode(code),
+        );
+        expect(nominatim.queries, isEmpty, reason: '$code $status');
+      }
+    });
+
+    test('API 429 bukan JSON → Nominatim tidak dipanggil', () async {
+      final nominatim = _Nominatim(hit: _nominatimHit);
+      await expectLater(
+        build(
+          api: (_) => _text('', 429),
+          nominatim: nominatim,
+        ).resolve(named),
+        _throwsCode('MAPS_URL_RESOLVE_FAILED'),
+      );
+      expect(nominatim.queries, isEmpty);
+    });
+
+    test('dibatalkan saat API → Nominatim tidak dipanggil', () async {
+      final nominatim = _Nominatim(hit: _nominatimHit);
+      late final MapsUrlResolveApi resolver;
+      resolver = build(
+        api: (_) {
+          resolver.cancel();
+          return _text('', 503);
+        },
         nominatim: nominatim,
-      ).resolve('https://www.google.com/maps/place/Temajuk/');
-      expect(hit.lat, 1.3);
+      );
+      await expectLater(resolver.resolve(named), _throwsCode('CANCELLED'));
+      expect(nominatim.queries, isEmpty);
     });
 
     test('API dibatalkan → CANCELLED', () async {
@@ -548,7 +675,7 @@ void main() {
       );
     });
 
-    test('setiap bentuk gagal lookup jatuh ke Nominatim', () async {
+    test('setiap bentuk gagal lookup berlanjut ke API lalu Nominatim', () async {
       final failures = <String, FutureOr<ResponseBody> Function(RequestOptions)>{
         'koneksi': (o) => throw DioException.connectionError(
           requestOptions: o,
@@ -594,8 +721,8 @@ void main() {
       expect(second.lat, _lat);
     });
 
-    test('panjang nama tepat 3 dan 120 diterima', () {
-      for (final n in ['abc', 'a' * 120]) {
+    test('panjang nama tepat 3 dan 160 diterima', () {
+      for (final n in ['abc', 'a' * 160]) {
         expect(
           extractPlaceNameFromMapsUrl('https://www.google.com/maps?q=$n'),
           n,
@@ -603,13 +730,4 @@ void main() {
       }
     });
   });
-}
-
-/// Kosong pada panggilan pertama, ada hasil pada panggilan berikutnya.
-class _SecondTry extends _Nominatim {
-  @override
-  Future<NominatimHit?> search(String raw) async {
-    await super.search(raw);
-    return queries.length > 1 ? _nominatimHit : null;
-  }
 }
