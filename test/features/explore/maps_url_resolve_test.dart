@@ -500,6 +500,109 @@ void main() {
       expect(() => MapsUrlResolveApi(Dio()).dispose(), returnsNormally);
     });
   });
+
+  group('tepi: feature id, batas, dan jalur gagal', () {
+    // Potongan respons asli Temajuk: pin sebelum id.
+    const temajukId = '0x31e5337401887c35:0x50f63442eed2ad98';
+    const pinThenId =
+        'null,[null,null,1.9660263999999998,109.54490779999999],'
+        '"$temajukId","Temajuk",null';
+
+    MapsUrlResolveApi build({
+      required FutureOr<ResponseBody> Function(RequestOptions) google,
+      FutureOr<ResponseBody> Function(RequestOptions)? api,
+      _Nominatim? nominatim,
+    }) {
+      final resolver = MapsUrlResolveApi(
+        _fake(api ?? (_) => _json({'error_code': 'MAPS_URL_NO_COORDS'}, 422)).$1,
+        google: _fake(google).$1,
+        nominatim: nominatim ?? _Nominatim(),
+        requireSambasBounds: true,
+      );
+      addTearDown(resolver.dispose);
+      return resolver;
+    }
+
+    test('pin Temajuk (dekat batas utara Sambas) lolos', () async {
+      final hit = await build(google: (_) => _text(pinThenId)).resolve(
+        'https://www.google.com/maps?q=Temajuk&ftid=$temajukId',
+      );
+      expect(hit.lat, closeTo(1.9660264, 0.00001));
+      expect(hit.lng, closeTo(109.5449078, 0.00001));
+    });
+
+    test('id mirip (beda satu digit / lebih pendek) ditolak', () {
+      for (final body in [_idThenPin, pinThenId]) {
+        final real = body == _idThenPin ? _fid : temajukId;
+        final shorter = real.substring(0, real.length - 1);
+        expect(extractPinForFeatureId(body, shorter), isNull);
+        expect(extractPinForFeatureId(body, '${shorter}0'), isNull);
+      }
+    });
+
+    test('id tidak cocok end-to-end → pin itu tidak pernah dipakai', () async {
+      final resolver = build(google: (_) => _text(pinThenId));
+      await expectLater(
+        resolver.resolve(_shareUrl),
+        _throwsCode('MAPS_URL_NO_COORDS'),
+      );
+    });
+
+    test('setiap bentuk gagal lookup jatuh ke Nominatim', () async {
+      final failures = <String, FutureOr<ResponseBody> Function(RequestOptions)>{
+        'koneksi': (o) => throw DioException.connectionError(
+          requestOptions: o,
+          reason: 'offline',
+        ),
+        'timeout': (o) => throw DioException.receiveTimeout(
+          requestOptions: o,
+          timeout: const Duration(seconds: 1),
+        ),
+        'error tak dikenal': (_) => throw StateError('x'),
+        'redirect consent': (_) => _text('', 302),
+        'rate limit': (_) => _text('', 429),
+        'kosong': (_) => _text(''),
+        'captcha 200': (_) => _text('<html>unusual traffic</html>'),
+      };
+      for (final entry in failures.entries) {
+        final hit = await build(
+          google: entry.value,
+          nominatim: _Nominatim(hit: _nominatimHit),
+        ).resolve(_shareUrl);
+        expect(hit.lat, 1.3, reason: entry.key);
+      }
+    });
+
+    test('resolve baru membatalkan lookup yang masih jalan', () async {
+      final gate = Completer<ResponseBody>();
+      final started = Completer<void>();
+      var calls = 0;
+      final resolver = build(
+        google: (_) {
+          if (++calls > 1) return _text(_idThenPin);
+          started.complete();
+          return gate.future;
+        },
+      );
+      final first = expectLater(
+        resolver.resolve(_shareUrl),
+        _throwsCode('CANCELLED'),
+      );
+      await started.future;
+      final second = await resolver.resolve(_shareUrl);
+      await first;
+      expect(second.lat, _lat);
+    });
+
+    test('panjang nama tepat 3 dan 120 diterima', () {
+      for (final n in ['abc', 'a' * 120]) {
+        expect(
+          extractPlaceNameFromMapsUrl('https://www.google.com/maps?q=$n'),
+          n,
+        );
+      }
+    });
+  });
 }
 
 /// Kosong pada panggilan pertama, ada hasil pada panggilan berikutnya.
