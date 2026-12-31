@@ -1,5 +1,87 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sambasku_mobile/features/explore/data/maps_url_resolve.dart';
+import 'package:sambasku_mobile/shared/data/sambas_nominatim.dart';
+
+const _fid = '0x31e49ebdc83e9ecf:0xf38f2b5fc616466e';
+const _name = "Gunian D'tebas, Pusaka, Kec. Tebas, Kabupaten Sambas, "
+    'Kalimantan Barat';
+const _shareUrl =
+    'https://www.google.com/maps?q=Gunian+D\'tebas,+Pusaka,+Kec.+Tebas,'
+    '+Kabupaten+Sambas,+Kalimantan+Barat&ftid=$_fid&entry=gps&g_st=ic';
+const _lat = 1.2016837999999999;
+const _lng = 109.10929619999999;
+
+// Potongan respons asli: id sebelum pin.
+const _idThenPin = 'null,"$_fid",[null,null,$_lat,$_lng],"Gunian"';
+
+/// Adapter palsu: semua permintaan dijawab [handler], tanpa jaringan.
+class _Adapter implements HttpClientAdapter {
+  _Adapter(this.handler);
+
+  final FutureOr<ResponseBody> Function(RequestOptions) handler;
+  final requests = <RequestOptions>[];
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    requests.add(options);
+    return handler(options);
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+(Dio, _Adapter) _fake(
+  FutureOr<ResponseBody> Function(RequestOptions) handler,
+) {
+  final adapter = _Adapter(handler);
+  return (Dio()..httpClientAdapter = adapter, adapter);
+}
+
+ResponseBody _text(String body, [int status = 200]) =>
+    ResponseBody.fromString(body, status);
+
+ResponseBody _redirect(String target) =>
+    ResponseBody.fromString('', 200, isRedirect: true)
+      ..redirects = [RedirectRecord(302, 'GET', Uri.parse(target))];
+
+ResponseBody _json(Object body, [int status = 200]) => ResponseBody.fromString(
+  jsonEncode(body),
+  status,
+  headers: {
+    Headers.contentTypeHeader: [Headers.jsonContentType],
+  },
+);
+
+class _Nominatim extends SambasNominatim {
+  _Nominatim({this.hit, this.fails = false});
+
+  final NominatimHit? hit;
+  final bool fails;
+  final queries = <String>[];
+
+  @override
+  Future<NominatimHit?> search(String raw) async {
+    queries.add(raw);
+    if (fails) throw const NominatimException('gagal');
+    return hit;
+  }
+}
+
+const _nominatimHit = NominatimHit(lat: 1.3, lng: 109.2, label: 'x');
+
+Matcher _throwsCode(String code) => throwsA(
+  isA<MapsUrlResolveException>().having((e) => e.code, 'code', code),
+);
 
 void main() {
   group('extractMapsUrlCandidate', () {
@@ -29,6 +111,26 @@ void main() {
       expect(extractMapsUrlCandidate('https://evil.test/maps'), isNull);
       expect(extractMapsUrlCandidate('http://maps.app.goo.gl/x'), isNull);
       expect(extractMapsUrlCandidate('pasar sambas'), isNull);
+    });
+  });
+
+  group('apostrof dalam URL', () {
+    const long =
+        "https://www.google.com/maps?q=Gunian+D'tebas,+Pusaka,+Kec.+Tebas,"
+        '+Kabupaten+Sambas,+Kalimantan+Barat'
+        '&ftid=0x31e49ebdc83e9ecf:0xf38f2b5fc616466e&entry=gps&g_st=ic';
+
+    test('URL panjang tidak terpotong, ftid tetap ada', () {
+      final url = extractMapsUrlCandidate('lihat $long ya')!;
+      expect(extractFeatureIdFromMapsUrl(url), _fid);
+      expect(extractPlaceNameFromMapsUrl(url), _name);
+    });
+
+    test('apostrof penutup di ujung dibuang', () {
+      expect(
+        extractMapsUrlCandidate("'https://maps.app.goo.gl/abc'."),
+        'https://maps.app.goo.gl/abc',
+      );
     });
   });
 
@@ -88,6 +190,13 @@ void main() {
     });
   });
 
+  test('koordinat dari parameter ll', () {
+    final coords = extractCoordsFromMapsUrl(
+      'https://maps.google.com/?ll=1.36,109.3',
+    );
+    expect(coords?.lat, 1.36);
+  });
+
   group('isShortMapsUrl', () {
     test('maps.app.goo.gl saja', () {
       expect(isShortMapsUrl('https://maps.app.goo.gl/abc'), isTrue);
@@ -97,4 +206,307 @@ void main() {
       );
     });
   });
+
+  group('share iOS /maps?q=..&ftid=..', () {
+    test('nama dari q / query, koordinat & terlalu pendek/panjang ditolak', () {
+      expect(extractPlaceNameFromMapsUrl(_shareUrl), _name);
+      String? name(String q) =>
+          extractPlaceNameFromMapsUrl('https://www.google.com/maps?$q');
+      expect(name('query=Pasar+Sambas'), 'Pasar Sambas');
+      expect(name('q=1.2,109.1'), isNull);
+      expect(name('q=1.2,+109.1'), isNull);
+      expect(name('q=ab'), isNull);
+      expect(name('q=${'a' * 121}'), isNull);
+      expect(name('q=%E9'), isNull);
+      expect(name('z=1'), isNull);
+      expect(extractPlaceNameFromMapsUrl('http://['), isNull);
+    });
+
+    test('nama di path menang; path tak layak jatuh ke q', () {
+      expect(
+        extractPlaceNameFromMapsUrl(
+          'https://www.google.com/maps/place/Temajuk/?q=Lain',
+        ),
+        'Temajuk',
+      );
+      expect(
+        extractPlaceNameFromMapsUrl(
+          'https://www.google.com/maps/place/ab/?q=Pasar+Sambas',
+        ),
+        'Pasar Sambas',
+      );
+    });
+
+    test('feature id dari ftid dan !1s', () {
+      expect(extractFeatureIdFromMapsUrl(_shareUrl), _fid);
+      expect(
+        extractFeatureIdFromMapsUrl(
+          'https://www.google.com/maps/place/Foo/data=!4m2!3m1!1s0x31AB%3A0x5f',
+        ),
+        '0x31ab:0x5f',
+      );
+      expect(
+        extractFeatureIdFromMapsUrl('https://www.google.com/maps?ftid=abc'),
+        isNull,
+      );
+      expect(extractFeatureIdFromMapsUrl('http://['), isNull);
+    });
+
+    test('pin: id sebelum atau sesudah pin', () {
+      final before = extractPinForFeatureId(_idThenPin, _fid);
+      expect(before?.lat, _lat);
+      expect(before?.lng, _lng);
+
+      const bri = '0x31e49148f61ea8ff:0xd6a3bc8e7525a8fb';
+      final after = extractPinForFeatureId(
+        'null,[null,null,1.3181755,109.0488453],"$bri","Bank BRI"',
+        bri,
+      );
+      expect(after?.lat, 1.3181755);
+      expect(after?.lng, 109.0488453);
+    });
+
+    test('pin tanpa id yang cocok atau di luar rentang ditolak', () {
+      // Potongan respons asli: pin milik tempat lain.
+      const other =
+          '[null,null,"0x0:0x9339a4183049c394"],null,'
+          '"0x31e4c04b13255507:0xf00caa046a1d0da0",'
+          '[null,null,1.4755646,109.2218248],"Jl. Jembatan"';
+      expect(extractPinForFeatureId(other, _fid), isNull);
+      expect(
+        extractPinForFeatureId('"$_fid",[null,null,91.0,109.0]', _fid),
+        isNull,
+      );
+    });
+
+    test('URL kanonik tetap membawa q dan ftid', () {
+      final uri = Uri.parse(cleanCanonicalMapsUrl(_shareUrl));
+      expect(uri.queryParameters.keys, ['q', 'ftid']);
+      expect(cleanCanonicalMapsUrl('http://['), 'http://[');
+    });
+  });
+
+  group('HTTP Google', () {
+    test('expand mengikuti redirect ke host Maps saja', () async {
+      Future<String?> expand(String target) {
+        final (dio, _) = _fake((_) => _redirect(target));
+        return expandShortMapsUrl('https://maps.app.goo.gl/x', dio: dio);
+      }
+
+      expect(
+        await expand('https://www.google.com/maps?q=a'),
+        'https://www.google.com/maps?q=a',
+      );
+      expect(await expand('https://evil.test/maps'), isNull);
+    });
+
+    test('lookup: hanya www.google.com/search, tanpa redirect', () async {
+      final (dio, adapter) = _fake((_) => _text(_idThenPin));
+      final pin = await lookupMapsPinByFeatureId(_name, _fid, dio: dio);
+      expect(pin?.lat, _lat);
+      final req = adapter.requests.single;
+      expect(req.uri.host, 'www.google.com');
+      expect(req.uri.path, '/search');
+      expect(req.uri.queryParameters, {'tbm': 'map', 'hl': 'id', 'q': _name});
+      expect(req.followRedirects, isFalse);
+    });
+
+    test('lookup gagal HTTP → null', () async {
+      final (dio, _) = _fake((_) => _text(_idThenPin, 302));
+      expect(await lookupMapsPinByFeatureId(_name, _fid, dio: dio), isNull);
+    });
+
+    test('klien bawaan: token batal → null tanpa jaringan', () async {
+      final token = CancelToken()..cancel();
+      expect(
+        await expandShortMapsUrl(
+          'https://maps.app.goo.gl/x',
+          cancelToken: token,
+        ),
+        isNull,
+      );
+      expect(
+        await lookupMapsPinByFeatureId(_name, _fid, cancelToken: token),
+        isNull,
+      );
+    });
+  });
+
+  group('MapsUrlResolveApi.resolve', () {
+    ResponseBody apiOk(RequestOptions _) => _json({
+      'data': {
+        'lat': 1.4,
+        'lng': 109.3,
+        'canonical_url': 'https://www.google.com/maps/@1.4,109.3',
+      },
+    });
+
+    MapsUrlResolveApi build({
+      FutureOr<ResponseBody> Function(RequestOptions)? api,
+      FutureOr<ResponseBody> Function(RequestOptions)? google,
+      _Nominatim? nominatim,
+      bool sambas = false,
+    }) {
+      final resolver = MapsUrlResolveApi(
+        _fake(api ?? apiOk).$1,
+        google: _fake(google ?? (_) => _text('', 500)).$1,
+        nominatim: nominatim ?? _Nominatim(),
+        requireSambasBounds: sambas,
+      );
+      addTearDown(resolver.dispose);
+      return resolver;
+    }
+
+    test('short link → pin persis, Nominatim & API tidak dipanggil', () async {
+      final nominatim = _Nominatim(hit: _nominatimHit);
+      final resolver = build(
+        api: (_) => fail('API tidak boleh dipanggil'),
+        google: (req) => req.uri.host == 'maps.app.goo.gl'
+            ? _redirect(_shareUrl)
+            : _text(_idThenPin),
+        nominatim: nominatim,
+        sambas: true,
+      );
+      final hit = await resolver.resolve(
+        'https://maps.app.goo.gl/9ktY8WiDjVLAM18s6?g_st=ic',
+      );
+      expect(hit.lat, _lat);
+      expect(hit.lng, _lng);
+      expect(hit.canonicalUrl, contains('ftid='));
+      expect(nominatim.queries, isEmpty);
+    });
+
+    test('pin persis di luar Sambas → ditolak', () async {
+      final resolver = build(
+        google: (_) => _text('"$_fid",[null,null,-6.2,106.8]'),
+        sambas: true,
+      );
+      await expectLater(
+        resolver.resolve(_shareUrl),
+        _throwsCode('MAPS_URL_OUT_OF_BOUNDS'),
+      );
+    });
+
+    test('lookup gagal → Nominatim dengan nama', () async {
+      final nominatim = _Nominatim(hit: _nominatimHit);
+      final hit = await build(nominatim: nominatim).resolve(_shareUrl);
+      expect(hit.lat, 1.3);
+      expect(nominatim.queries, ["Gunian D'tebas"]);
+    });
+
+    test('lookup & Nominatim gagal → API', () async {
+      final hit = await build(
+        nominatim: _Nominatim(fails: true),
+      ).resolve(_shareUrl);
+      expect(hit.lat, 1.4);
+    });
+
+    test('tanpa feature id atau tanpa nama → tanpa lookup Google', () async {
+      for (final url in [
+        'https://www.google.com/maps?q=Pasar+Sambas',
+        'https://www.google.com/maps?ftid=$_fid',
+      ]) {
+        final resolver = build(
+          google: (_) => fail('lookup tidak boleh dipanggil'),
+        );
+        expect((await resolver.resolve(url)).lat, 1.4);
+      }
+    });
+
+    test('URL berkoordinat langsung dipakai', () async {
+      final hit = await build().resolve(
+        'https://www.google.com/maps/@1.36,109.3,17z',
+      );
+      expect(hit.lat, 1.36);
+    });
+
+    test('tautan tidak valid', () async {
+      await expectLater(
+        build().resolve('halo'),
+        _throwsCode('MAPS_URL_INVALID'),
+      );
+    });
+
+    test('dibatalkan saat lookup → CANCELLED', () async {
+      late final MapsUrlResolveApi resolver;
+      resolver = build(
+        google: (_) {
+          resolver.cancel();
+          return _text(_idThenPin);
+        },
+      );
+      await expectLater(
+        resolver.resolve(_shareUrl),
+        _throwsCode('CANCELLED'),
+      );
+    });
+
+    const plain = 'https://www.google.com/maps?z=1';
+
+    test('respons API tidak lengkap → gagal', () async {
+      for (final body in <Object>[
+        {'data': null},
+        {
+          'data': {'lat': 1.0},
+        },
+        'bukan map',
+      ]) {
+        await expectLater(
+          build(api: (_) => _json(body)).resolve(plain),
+          _throwsCode('MAPS_URL_RESOLVE_FAILED'),
+        );
+      }
+    });
+
+    test('error API diteruskan dengan kode & pesan', () async {
+      for (final code in [
+        'MAPS_URL_INVALID',
+        'MAPS_URL_NO_COORDS',
+        'MAPS_URL_OUT_OF_BOUNDS',
+        'LAINNYA',
+      ]) {
+        await expectLater(
+          build(api: (_) => _json({'error_code': code}, 422)).resolve(plain),
+          _throwsCode(code),
+        );
+      }
+      await expectLater(
+        build(api: (_) => _text('rusak', 500)).resolve(plain),
+        _throwsCode('MAPS_URL_RESOLVE_FAILED'),
+      );
+    });
+
+    test('API NO_COORDS → coba Nominatim sekali lagi', () async {
+      final nominatim = _SecondTry();
+      final hit = await build(
+        api: (_) => _json({'error_code': 'MAPS_URL_NO_COORDS'}, 422),
+        nominatim: nominatim,
+      ).resolve('https://www.google.com/maps/place/Temajuk/');
+      expect(hit.lat, 1.3);
+    });
+
+    test('API dibatalkan → CANCELLED', () async {
+      late final MapsUrlResolveApi resolver;
+      resolver = build(
+        api: (req) {
+          resolver.cancel();
+          return _text('', 500);
+        },
+      );
+      await expectLater(resolver.resolve(plain), _throwsCode('CANCELLED'));
+    });
+
+    test('klien Nominatim bawaan ikut ditutup', () {
+      expect(() => MapsUrlResolveApi(Dio()).dispose(), returnsNormally);
+    });
+  });
+}
+
+/// Kosong pada panggilan pertama, ada hasil pada panggilan berikutnya.
+class _SecondTry extends _Nominatim {
+  @override
+  Future<NominatimHit?> search(String raw) async {
+    await super.search(raw);
+    return queries.length > 1 ? _nominatimHit : null;
+  }
 }
