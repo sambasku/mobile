@@ -13380,7 +13380,7 @@
   "@jinyeAskAnsweredOnePending": {
     "description": "Banner satu jawaban Jinye yang masih di Periksa Kata"
   },
-  "jinyeAskAnsweredOneVerified": "Kamu sudah menjawab, dan sudah masuk antrian voting warga",
+  "jinyeAskAnsweredOneVerified": "Kamu sudah menjawab, dan artinya sudah terverifikasi",
   "@jinyeAskAnsweredOneVerified": {
     "description": "Banner satu jawaban Jinye yang sudah terverifikasi"
   },
@@ -13503,6 +13503,26 @@
   "jinyeAskAnswerRejected": "Tidak dipakai",
   "@jinyeAskAnswerRejected": {
     "description": "Status jawaban yang ditolak"
+  },
+  "jinyeAskAnswerPromoteAction": "Verifikasi",
+  "@jinyeAskAnswerPromoteAction": {
+    "description": "Tombol verifikator untuk promote jawaban Jinye tanya"
+  },
+  "jinyeAskAnswerPromoteTitle": "Verifikasi jawaban",
+  "@jinyeAskAnswerPromoteTitle": {
+    "description": "Judul sheet promote jawaban Jinye tanya"
+  },
+  "jinyeAskAnswerPromoteCta": "Jadikan terverifikasi",
+  "@jinyeAskAnswerPromoteCta": {
+    "description": "CTA sheet promote jawaban Jinye tanya"
+  },
+  "jinyeAskAnswerPromoteSuccess": "Jawaban sudah terverifikasi",
+  "@jinyeAskAnswerPromoteSuccess": {
+    "description": "Toast sukses promote jawaban Jinye tanya"
+  },
+  "jinyeAskAnswerPromoteFailed": "Gagal memverifikasi jawaban",
+  "@jinyeAskAnswerPromoteFailed": {
+    "description": "Error promote jawaban Jinye tanya"
   },
   "jinyeAskAnsweredRejectedPart": "{count} tidak dipakai",
   "@jinyeAskAnsweredRejectedPart": {

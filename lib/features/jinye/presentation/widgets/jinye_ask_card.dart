@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/small_button.dart';
 import '../../domain/jinye_models.dart';
 
 /// Lead di atas lemma. Nama penanya tidak ditulis: sudah ada di baris penulis.
@@ -199,9 +200,7 @@ class JinyeAskComposeOverlay extends StatelessWidget {
       focusNode: focusNode,
       maxLines: 1,
       maxLength: maxLength,
-      inputFormatters: [
-        FilteringTextInputFormatter.deny(RegExp(r'[\r\n]')),
-      ],
+      inputFormatters: [FilteringTextInputFormatter.deny(RegExp(r'[\r\n]'))],
       textAlign: TextAlign.center,
       enabled: enabled,
       style: quoteStyle,
@@ -312,12 +311,16 @@ class JinyeAskCard extends StatelessWidget {
     required this.answers,
     this.onCanvas = false,
     this.showHero = true,
+    this.canPromote = false,
+    this.onPromote,
   });
 
   final String lemma;
   final List<JinyeAskAnswer> answers;
   final bool onCanvas;
   final bool showHero;
+  final bool canPromote;
+  final ValueChanged<JinyeAskAnswer>? onPromote;
 
   @override
   Widget build(BuildContext context) {
@@ -346,6 +349,14 @@ class JinyeAskCard extends StatelessWidget {
             pending: l10n.jinyeAskAnswerPending,
             verified: l10n.jinyeAskAnswerVerified,
             rejected: l10n.jinyeAskAnswerRejected,
+            promoteLabel: l10n.jinyeAskAnswerPromoteAction,
+            onPromote:
+                canPromote &&
+                    onPromote != null &&
+                    !answer.verified &&
+                    !answer.rejected
+                ? () => onPromote!(answer)
+                : null,
           ),
           const Gap(6),
         ],
@@ -362,6 +373,8 @@ class _AnswerLine extends StatelessWidget {
     required this.pending,
     required this.verified,
     required this.rejected,
+    required this.promoteLabel,
+    this.onPromote,
   });
 
   final JinyeAskAnswer answer;
@@ -370,6 +383,8 @@ class _AnswerLine extends StatelessWidget {
   final String pending;
   final String verified;
   final String rejected;
+  final String promoteLabel;
+  final VoidCallback? onPromote;
 
   @override
   Widget build(BuildContext context) {
@@ -380,27 +395,41 @@ class _AnswerLine extends StatelessWidget {
         ? verified
         : pending;
     final name = answer.label;
-    return GestureDetector(
-      onTap: answer.wordId.isEmpty
-          ? null
-          : () => context.push('/words/${answer.wordId}'),
-      child: Text.rich(
-        TextSpan(
-          style: theme.typography.body.xs.copyWith(color: fg, height: 1.35),
-          children: [
-            if (name.isNotEmpty)
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: GestureDetector(
+            onTap: answer.wordId.isEmpty
+                ? null
+                : () => context.push('/words/${answer.wordId}'),
+            child: Text.rich(
               TextSpan(
-                text: '$name: ',
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: theme.typography.body.xs.copyWith(
+                  color: fg,
+                  height: 1.35,
+                ),
+                children: [
+                  if (name.isNotEmpty)
+                    TextSpan(
+                      text: '$name: ',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  TextSpan(text: answer.body),
+                  TextSpan(
+                    text: ' - $status',
+                    style: TextStyle(color: muted),
+                  ),
+                ],
               ),
-            TextSpan(text: answer.body),
-            TextSpan(
-              text: ' - $status',
-              style: TextStyle(color: muted),
             ),
-          ],
+          ),
         ),
-      ),
+        if (onPromote != null) ...[
+          const Gap(6),
+          SmallButton(label: promoteLabel, onPress: onPromote),
+        ],
+      ],
     );
   }
 }

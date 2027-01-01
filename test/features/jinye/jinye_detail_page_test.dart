@@ -19,6 +19,7 @@ import '../../helpers/l10n_delegates.dart';
 
 const _id = 'jinye-detail-test';
 const _authorId = 'u-author';
+_FakeRepo? _lastRepo;
 
 class _AuthOverride extends AuthStatusNotifier {
   _AuthOverride(this._status);
@@ -78,7 +79,17 @@ class _FakeRepo extends JinyeRepository {
   final quoteCalls = <(String, String)>[];
   final createTranslationCalls = <(String, String)>[];
   final resolveTranslationCalls = <(String, String)>[];
+  final promoteAskAnswerCalls = <(String, String, String?)>[];
   JinyeEditHistory? history;
+
+  @override
+  Future<void> promoteAskAnswer({
+    required String jinyeId,
+    required String commentId,
+    String? body,
+  }) async {
+    promoteAskAnswerCalls.add((jinyeId, commentId, body));
+  }
 
   @override
   Future<void> unpin(String id) async {
@@ -230,6 +241,7 @@ Future<void> pump(
     ),
   );
   await tester.pump();
+  _lastRepo = repo;
 }
 
 JinyeItem make({
@@ -241,6 +253,7 @@ JinyeItem make({
   String status = 'published',
   bool isEdited = false,
   bool isPinned = false,
+  List<JinyeAskAnswer> answers = const [],
 }) => JinyeItem(
   id: _id,
   userId: _authorId,
@@ -253,6 +266,7 @@ JinyeItem make({
   repostOfId: repostOfId,
   quoteBody: quoteBody,
   askLemma: askLemma,
+  answers: answers,
   isEdited: isEdited,
   isPinned: isPinned,
 );
@@ -801,5 +815,69 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('circle-bawah'), findsOneWidget);
     expect(find.text('Halo dari Jinye'), findsNothing);
+  });
+
+  testWidgets('verifikator promote jawaban pending setelah sunting', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      item: make(
+        body: '',
+        askLemma: 'apam',
+        answers: const [
+          JinyeAskAnswer(
+            commentId: 'c-ask',
+            body: 'kue',
+            wordId: 'w1',
+            meaningId: 'm1',
+            verified: false,
+            rejected: false,
+            displayName: 'Siti',
+          ),
+        ],
+      ),
+      auth: const AuthStatusState(
+        isAuth: true,
+        userId: 'u-lain',
+        role: 'editor',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Verifikasi'), findsOneWidget);
+    await tester.tap(find.text('Verifikasi'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(FTextField), 'kue basah');
+    await tester.pump();
+    await tester.tap(find.text('Jadikan terverifikasi'));
+    await tester.pumpAndSettle();
+    expect(_lastRepo!.promoteAskAnswerCalls, [
+      ('jinye-detail-test', 'c-ask', 'kue basah'),
+    ]);
+  });
+
+  testWidgets('bukan verifikator tidak melihat tombol promote', (tester) async {
+    await pump(
+      tester,
+      item: make(
+        body: '',
+        askLemma: 'apam',
+        answers: const [
+          JinyeAskAnswer(
+            commentId: 'c-ask',
+            body: 'kue',
+            wordId: 'w1',
+            meaningId: 'm1',
+            verified: false,
+            rejected: false,
+            displayName: 'Siti',
+          ),
+        ],
+      ),
+      auth: const AuthStatusState(isAuth: true, userId: 'u-lain'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Siti: kue'), findsOneWidget);
+    expect(find.text('Verifikasi'), findsNothing);
   });
 }

@@ -16520,7 +16520,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get jinyeAskAnsweredOneVerified =>
-      'Kamu sudah menjawab, dan sudah masuk antrian voting warga';
+      'Kamu sudah menjawab, dan artinya sudah terverifikasi';
 
   @override
   String get jinyeAskAnsweredOneRejected =>
@@ -16608,6 +16608,21 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get jinyeAskAnswerRejected => 'Tidak dipakai';
+
+  @override
+  String get jinyeAskAnswerPromoteAction => 'Verifikasi';
+
+  @override
+  String get jinyeAskAnswerPromoteTitle => 'Verifikasi jawaban';
+
+  @override
+  String get jinyeAskAnswerPromoteCta => 'Jadikan terverifikasi';
+
+  @override
+  String get jinyeAskAnswerPromoteSuccess => 'Jawaban sudah terverifikasi';
+
+  @override
+  String get jinyeAskAnswerPromoteFailed => 'Gagal memverifikasi jawaban';
 
   @override
   String jinyeAskAnsweredRejectedPart(int count) {
@@ -36105,7 +36120,7 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get jinyeAskAnsweredOneVerified =>
-      'Kamu sudah menjawab, dan sudah masuk antrian voting warga';
+      'Kamu sudah menjawab, dan artinya sudah terverifikasi';
 
   @override
   String get jinyeAskAnsweredOneRejected =>
@@ -36193,6 +36208,21 @@ class AppLocalizationsIdSbs extends AppLocalizationsId {
 
   @override
   String get jinyeAskAnswerRejected => 'Tidak dipakai';
+
+  @override
+  String get jinyeAskAnswerPromoteAction => 'Verifikasi';
+
+  @override
+  String get jinyeAskAnswerPromoteTitle => 'Verifikasi jawaban';
+
+  @override
+  String get jinyeAskAnswerPromoteCta => 'Jadikan terverifikasi';
+
+  @override
+  String get jinyeAskAnswerPromoteSuccess => 'Jawaban sudah terverifikasi';
+
+  @override
+  String get jinyeAskAnswerPromoteFailed => 'Gagal memverifikasi jawaban';
 
   @override
   String jinyeAskAnsweredRejectedPart(int count) {

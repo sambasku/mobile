@@ -29,6 +29,7 @@ import '../../../../shared/widgets/thread_edit_sheets.dart';
 import '../../../activity/domain/entities/feed_activity_item.dart';
 import '../../../activity/presentation/widgets/activity_kind_avatar.dart';
 import '../../../auth/presentation/providers/auth_status_providers.dart';
+import '../../../review/domain/review_access.dart';
 import '../../../user_profile/user_profile_router.dart';
 import '../../data/jinye_providers.dart';
 import '../../domain/jinye_canvas_colors.dart';
@@ -41,6 +42,7 @@ import '../../../../shared/entity_comments/entity_comment.dart';
 import '../../../../shared/entity_comments/entity_comments_section.dart';
 import '../widgets/jinye_lemma_body.dart';
 import '../widgets/jinye_ask_card.dart';
+import '../widgets/jinye_promote_ask_answer_sheet.dart';
 import '../widgets/jinye_my_answer_banner.dart';
 import '../widgets/jinye_link_lemma_sheet.dart';
 import '../widgets/jinye_report_sheet.dart';
@@ -301,6 +303,15 @@ class JinyeDetailPage extends HookConsumerWidget {
                                 lemma: item.askLemma!,
                                 answers: item.answers,
                                 showHero: false,
+                                canPromote: isVerifierRole(auth?.role),
+                                onPromote: (answer) => unawaited(
+                                  _promoteAskAnswerFromUi(
+                                    context,
+                                    ref,
+                                    jinyeId: item.id,
+                                    answer: answer,
+                                  ),
+                                ),
                               ),
                           ] else if (item.body.trim().isNotEmpty) ...[
                             JinyeLemmaBody(
@@ -499,6 +510,51 @@ Future<void> _showWordMeaningFromUi(
   );
   if (!context.mounted) return;
   handleJinyeWordMeaningSheetResult(context, result);
+}
+
+Future<void> _promoteAskAnswerFromUi(
+  BuildContext context,
+  WidgetRef ref, {
+  required String jinyeId,
+  required JinyeAskAnswer answer,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  final edited = await showJinyePromoteAskAnswerSheet(
+    context,
+    currentBody: answer.body,
+  );
+  if (edited == null || !context.mounted) return;
+  final bodyChanged = edited.trim() != answer.body.trim();
+  try {
+    await ref
+        .read(jinyeRepositoryProvider)
+        .promoteAskAnswer(
+          jinyeId: jinyeId,
+          commentId: answer.commentId,
+          body: bodyChanged ? edited : null,
+        );
+    if (!context.mounted) return;
+    unawaited(
+      AnalyticsService.instance.logJinyeAskAnswerPromote(
+        jinyeId: jinyeId,
+        edited: bodyChanged,
+      ),
+    );
+    ref.invalidate(jinyeDetailProvider(jinyeId));
+    showFToast(
+      context: context,
+      title: Text(l10n.jinyeAskAnswerPromoteSuccess),
+    );
+  } on DioException catch (e) {
+    if (!context.mounted) return;
+    await showAppErrorSheet(
+      context,
+      message: e.errorText(l10n.jinyeAskAnswerPromoteFailed),
+    );
+  } catch (_) {
+    if (!context.mounted) return;
+    await showAppErrorSheet(context, message: l10n.jinyeAskAnswerPromoteFailed);
+  }
 }
 
 Future<void> _promoteExampleFromUi(

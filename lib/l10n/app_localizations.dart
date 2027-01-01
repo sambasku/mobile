@@ -28946,7 +28946,7 @@ abstract class AppLocalizations {
   /// Banner satu jawaban Jinye yang sudah terverifikasi
   ///
   /// In id, this message translates to:
-  /// **'Kamu sudah menjawab, dan sudah masuk antrian voting warga'**
+  /// **'Kamu sudah menjawab, dan artinya sudah terverifikasi'**
   String get jinyeAskAnsweredOneVerified;
 
   /// Banner satu jawaban Jinye yang ditolak
@@ -29092,6 +29092,36 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tidak dipakai'**
   String get jinyeAskAnswerRejected;
+
+  /// Tombol verifikator untuk promote jawaban Jinye tanya
+  ///
+  /// In id, this message translates to:
+  /// **'Verifikasi'**
+  String get jinyeAskAnswerPromoteAction;
+
+  /// Judul sheet promote jawaban Jinye tanya
+  ///
+  /// In id, this message translates to:
+  /// **'Verifikasi jawaban'**
+  String get jinyeAskAnswerPromoteTitle;
+
+  /// CTA sheet promote jawaban Jinye tanya
+  ///
+  /// In id, this message translates to:
+  /// **'Jadikan terverifikasi'**
+  String get jinyeAskAnswerPromoteCta;
+
+  /// Toast sukses promote jawaban Jinye tanya
+  ///
+  /// In id, this message translates to:
+  /// **'Jawaban sudah terverifikasi'**
+  String get jinyeAskAnswerPromoteSuccess;
+
+  /// Error promote jawaban Jinye tanya
+  ///
+  /// In id, this message translates to:
+  /// **'Gagal memverifikasi jawaban'**
+  String get jinyeAskAnswerPromoteFailed;
 
   /// Potongan hitungan jawaban yang ditolak
   ///

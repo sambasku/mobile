@@ -404,6 +404,17 @@ class JinyeRepository {
     );
   }
 
+  Future<void> promoteAskAnswer({
+    required String jinyeId,
+    required String commentId,
+    String? body,
+  }) async {
+    await _dio.post<Map<String, dynamic>>(
+      '$_base/$jinyeId/answers/$commentId/promote',
+      data: {if (body != null && body.trim().isNotEmpty) 'body': body.trim()},
+    );
+  }
+
   Future<JinyePromoteResult> promoteExample({
     required String jinyeId,
     required String wordId,

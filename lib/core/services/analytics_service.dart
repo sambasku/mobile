@@ -93,7 +93,8 @@ abstract final class AnalyticsEvents {
   static const exploreStatistikTableLayout = 'explore_statistik_table_layout';
 
   /// Tap baris tabel/kartu untuk lihat metadata di sheet.
-  static const exploreStatistikTableRowOpen = 'explore_statistik_table_row_open';
+  static const exploreStatistikTableRowOpen =
+      'explore_statistik_table_row_open';
 
   /// Chip Statistik di profil kecamatan (list master enabled).
   static const wilayahStatisticTabOpen = 'wilayah_statistic_tab_open';
@@ -133,6 +134,7 @@ abstract final class AnalyticsEvents {
   /// Shortcut profil "Izinkan notifikasi".
   /// `result`: granted | denied | settings | dismissed. `source`: profile.
   static const notificationAllow = 'notification_allow';
+
   /// Pilih jenis usulan dari daftar. `category`: kode `SuggestCategory`.
   static const suggestEditCategoryPick = 'suggest_edit_category_pick';
   static const suggestEditSubmit = 'suggest_edit_submit';
@@ -213,7 +215,8 @@ abstract final class AnalyticsEvents {
   static const merangkaiHowtoOpen = 'merangkai_howto_open';
   static const merangkaiNotInDict = 'merangkai_not_in_dict';
   static const merangkaiDailyOpen = 'merangkai_daily_open';
-  static const merangkaiDailyLeaderboardOpen = 'merangkai_daily_leaderboard_open';
+  static const merangkaiDailyLeaderboardOpen =
+      'merangkai_daily_leaderboard_open';
 
   static const pantunDelete = 'pantun_delete';
 
@@ -318,6 +321,7 @@ abstract final class AnalyticsEvents {
   static const bekesahRepost = 'bekesah_repost';
   static const jinyeAskSubmit = 'jinye_ask_submit';
   static const jinyeAskAnswerSubmit = 'jinye_ask_answer_submit';
+  static const jinyeAskAnswerPromote = 'jinye_ask_answer_promote';
 
   /// Pilihan sheet sebelum kirim teks di Jinye tanya. `kind`: meaning | comment.
   /// `surface`: circle | detail. Tanpa teks komentar dan tanpa lemma.
@@ -576,28 +580,23 @@ class AnalyticsService {
     params: {'kec_slug': kecSlug, 'desa_code': desaCode},
   );
 
-  Future<void> logExploreStatistikHubOpen() => log(
-    AnalyticsEvents.exploreStatistikHubOpen,
-  );
+  Future<void> logExploreStatistikHubOpen() =>
+      log(AnalyticsEvents.exploreStatistikHubOpen);
 
-  Future<void> logExploreStatistikScopeSelect({
-    required String geoScope,
-  }) => log(
-    AnalyticsEvents.exploreStatistikScopeSelect,
-    params: {'geo_scope': geoScope},
-  );
+  Future<void> logExploreStatistikScopeSelect({required String geoScope}) =>
+      log(
+        AnalyticsEvents.exploreStatistikScopeSelect,
+        params: {'geo_scope': geoScope},
+      );
 
-  Future<void> logExploreStatistikCategoryTap({
-    required String categorySlug,
-  }) => log(
-    AnalyticsEvents.exploreStatistikCategoryTap,
-    params: {'category_slug': categorySlug},
-  );
+  Future<void> logExploreStatistikCategoryTap({required String categorySlug}) =>
+      log(
+        AnalyticsEvents.exploreStatistikCategoryTap,
+        params: {'category_slug': categorySlug},
+      );
 
-  Future<void> logExploreStatistikOriginTap({required String slug}) => log(
-    AnalyticsEvents.exploreStatistikOriginTap,
-    params: {'slug': slug},
-  );
+  Future<void> logExploreStatistikOriginTap({required String slug}) =>
+      log(AnalyticsEvents.exploreStatistikOriginTap, params: {'slug': slug});
 
   Future<void> logExploreStatistikTableSearch({
     required String slug,
@@ -618,11 +617,7 @@ class AnalyticsService {
     required int valueLength,
   }) => log(
     AnalyticsEvents.exploreStatistikFilterApply,
-    params: {
-      'slug': slug,
-      'field': field,
-      'value_length': valueLength,
-    },
+    params: {'slug': slug, 'field': field, 'value_length': valueLength},
   );
 
   Future<void> logExploreStatistikTableLayout({
@@ -633,10 +628,8 @@ class AnalyticsService {
     params: {'slug': slug, 'layout': layout},
   );
 
-  Future<void> logExploreStatistikTableRowOpen({required String slug}) => log(
-    AnalyticsEvents.exploreStatistikTableRowOpen,
-    params: {'slug': slug},
-  );
+  Future<void> logExploreStatistikTableRowOpen({required String slug}) =>
+      log(AnalyticsEvents.exploreStatistikTableRowOpen, params: {'slug': slug});
 
   Future<void> logWilayahStatisticTabOpen({
     required String kecSlug,
@@ -910,14 +903,10 @@ class AnalyticsService {
   Future<void> logContentReportSubmit({
     required String targetType,
     required bool hasEvidence,
-  }) =>
-      log(
-        AnalyticsEvents.contentReportSubmit,
-        params: {
-          'target_type': targetType,
-          'has_evidence': hasEvidence ? 1 : 0,
-        },
-      );
+  }) => log(
+    AnalyticsEvents.contentReportSubmit,
+    params: {'target_type': targetType, 'has_evidence': hasEvidence ? 1 : 0},
+  );
 
   Future<void> logVoiceJoin({required String room}) =>
       log(AnalyticsEvents.voiceJoin, params: {'room': room});
@@ -1237,9 +1226,11 @@ class AnalyticsService {
       log(AnalyticsEvents.merangkaiDailyOpen);
 
   Future<void> logMerangkaiDailyLeaderboardOpen({String? date}) => log(
-        AnalyticsEvents.merangkaiDailyLeaderboardOpen,
-        params: {...? (date != null ? {'date': date} : null)},
-      );
+    AnalyticsEvents.merangkaiDailyLeaderboardOpen,
+    params: {
+      ...?(date != null ? {'date': date} : null),
+    },
+  );
 
   Future<void> logPlaceListOpen() => log(AnalyticsEvents.placeListOpen);
 
@@ -1305,6 +1296,14 @@ class AnalyticsService {
   }) => log(
     AnalyticsEvents.jinyeAskAnswerSubmit,
     params: {'jinye_id': jinyeId, 'verified': verified ? 1 : 0},
+  );
+
+  Future<void> logJinyeAskAnswerPromote({
+    required String jinyeId,
+    required bool edited,
+  }) => log(
+    AnalyticsEvents.jinyeAskAnswerPromote,
+    params: {'jinye_id': jinyeId, 'edited': edited ? 1 : 0},
   );
 
   Future<void> logJinyeAskSendIntent({
@@ -1396,10 +1395,8 @@ class AnalyticsService {
 
   Future<void> logCoverHeroPreview() => log(AnalyticsEvents.coverHeroPreview);
 
-  Future<void> logProfileActivityFilterTap({required String filter}) => log(
-    AnalyticsEvents.profileActivityFilterTap,
-    params: {'filter': filter},
-  );
+  Future<void> logProfileActivityFilterTap({required String filter}) =>
+      log(AnalyticsEvents.profileActivityFilterTap, params: {'filter': filter});
 
   Future<void> logProfileExploreSubtypeTap({required String subtype}) => log(
     AnalyticsEvents.profileExploreSubtypeTap,
